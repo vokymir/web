@@ -10,7 +10,3 @@ page = "/privacy"
 [[links]]
 key = "rss"
 rss = true
-
-[[external]]
-label = "Hugo"
-url = "https://gohugo.io/"
