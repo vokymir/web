@@ -267,7 +267,18 @@ Show project `kind` subtly, never as a prominent colorful badge. Project links a
 
 There is one **Highlights** page. It is for things worth highlighting/liking (software, hardware, services, editors, operating systems, keyboards, platforms, shout-outs, etc.), including current and former items.
 
-Use a page bundle per highlighted item under `content/highlights/<slug>/` (not one shared list file). Keep language-neutral facts in `record.toml`; keep localized title/link/description in `index.en.md` / `index.cs.md`. This gives full multilingual control (different links/descriptions per language). Highlight items should not render as standalone pages (`[build] render = "never", list = "local"`).
+Use a page bundle per highlighted item under `content/highlights/<slug>/` (not one shared list file). Keep language-neutral facts in `record.toml`; keep localized title/link/description in `index.en.md` / `index.cs.md`. This gives full multilingual control (different links/descriptions per language).
+
+Highlight items should not render as standalone pages but must still be listed. Do not repeat build options in every item; set them once with `cascade` in the section `_index` front matter (applies to all descendant pages), and keep `[build] publishResources = false` on the section page:
+
+```toml
+[build]
+publishResources = false
+
+[[cascade]]
+build.render = "never"
+build.list = "local"
+```
 
 Example `record.toml`:
 
@@ -284,9 +295,6 @@ Example localized page (`index.en.md`):
 title = "Neovim"
 [params]
 link = "https://neovim.io/"        # Optional, can differ by language
-[build]
-render = "never"
-list = "local"
 +++
 
 My primary text editor.
