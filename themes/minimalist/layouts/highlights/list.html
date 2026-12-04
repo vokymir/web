@@ -5,7 +5,7 @@
   {{- $items := partial "highlights-data.html" . -}}
   <ul class="card-list">
     {{- range $items -}}
-      {{- $active := not .active_until -}}
+      {{- $active := and (eq .draft false) (not .active_until) -}}
       <li class="card{{ if not $active }} ghost{{ end }}">
         <article>
           <p class="meta">

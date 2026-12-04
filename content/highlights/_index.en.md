@@ -8,6 +8,7 @@ publishResources = false
 [[cascade]]
 build.render = "never"
 build.list = "local"
+draft = false
 +++
 
 Things I like, use, and want to highlight.
