@@ -95,6 +95,10 @@ def check_record_project(path: Path, data: dict):
         v = data.get(field)
         if not isinstance(v, int) or v < 1 or v > 5:
             err(f"{path}: {field} must be integer 1..5")
+    if 'ai' in data:
+        allowed = {'none', 'assisted', 'heavy'}
+        if not isinstance(data['ai'], str) or data['ai'] not in allowed:
+            err(f"{path}: ai must be one of {sorted(allowed)}")
     if 'kind' in data and (not isinstance(data['kind'], str) or not data['kind'].strip()):
         err(f"{path}: kind must be non-empty string")
     if 'languages' in data:
@@ -148,6 +152,8 @@ def main():
     for path in ROOT.rglob('*.toml'):
         if 'public' in path.parts or 'node_modules' in path.parts or '.git' in path.parts:
             continue
+        if 'archetypes' in path.parts:
+            continue
         data = load_toml(path)
         if data is None:
             continue
@@ -159,7 +165,7 @@ def main():
             check_record_occupation(path, data)
         elif rel.match('content/projects/*/record.toml'):
             check_record_project(path, data)
-        elif rel.match('content/like/like.toml'):
+        elif rel.match('content/highlights/*.toml') or rel.match('content/like/like.toml'):
             items = data.get('items')
             if not isinstance(items, list):
                 err(f"{path}: items must be array")

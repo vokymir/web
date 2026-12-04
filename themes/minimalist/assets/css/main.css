@@ -208,6 +208,28 @@ img, svg, video, iframe {
   height: auto;
 }
 
+img {
+  display: block;
+}
+
+figure {
+  margin: 1.25rem 0;
+}
+
+figure img {
+  border: 1px solid var(--line);
+}
+
+figcaption {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+.prose img {
+  margin: 1rem 0;
+}
+
 pre {
   overflow-x: auto;
   padding: 0.75rem 1rem;

@@ -1,0 +1,34 @@
+[[items]]
+key = "nav_about"
+page = "/"
+section = ""
+
+[[items]]
+key = "nav_blog"
+page = "/blog"
+section = "blog"
+
+[[items]]
+key = "nav_projects"
+page = "/projects"
+section = "projects"
+
+[[items]]
+key = "nav_history"
+page = "/history"
+section = "history"
+
+[[items]]
+key = "nav_highlights"
+page = "/highlights"
+section = "highlights"
+
+[[items]]
+key = "nav_now"
+page = "/now"
+section = "now"
+
+[[items]]
+key = "nav_search"
+page = "/search"
+section = "search"

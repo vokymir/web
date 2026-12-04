@@ -1,0 +1,16 @@
+[[links]]
+key = "cv"
+url = "/downloads/cv.pdf"
+param = "cvPath"
+
+[[links]]
+key = "privacy"
+page = "/privacy"
+
+[[links]]
+key = "rss"
+rss = true
+
+[[external]]
+label = "Hugo"
+url = "https://gohugo.io/"

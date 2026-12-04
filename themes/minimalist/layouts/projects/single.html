@@ -58,6 +58,7 @@
     <dt>{{ i18n "difficulty" }}</dt><dd>{{ $r.difficulty }}/5</dd>
     <dt>{{ i18n "pride" }}</dt><dd>{{ $r.pride }}/5</dd>
     {{- with $r.languages }}<dt>{{ i18n "languages_label" }}</dt><dd>{{ delimit . ", " }}</dd>{{ end -}}
+    {{- with $r.ai }}<dt>{{ i18n "ai_usage" }}</dt><dd>{{ i18n (printf "ai_%s" .) }}</dd>{{ end -}}
     {{- with $r.place }}<dt>{{ i18n "place" }}</dt><dd>{{ . }}</dd>{{ end -}}
     <dt>{{ i18n "related_occupations" }}</dt>
     <dd>

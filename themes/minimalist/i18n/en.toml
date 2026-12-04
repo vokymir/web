@@ -6,8 +6,8 @@ other = "Blog"
 other = "Projects"
 [nav_history]
 other = "History"
-[nav_uses]
-other = "Uses"
+[nav_highlights]
+other = "Highlights"
 [nav_now]
 other = "Now"
 [nav_search]
@@ -106,3 +106,15 @@ other = "Contact"
 other = "Built with Hugo."
 [present]
 other = "present"
+
+[rss]
+other = "RSS"
+
+[ai_usage]
+other = "AI usage"
+[ai_none]
+other = "No AI used"
+[ai_assisted]
+other = "AI assisted"
+[ai_heavy]
+other = "Heavy AI"

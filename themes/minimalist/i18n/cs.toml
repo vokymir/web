@@ -6,8 +6,8 @@ other = "Blog"
 other = "Projekty"
 [nav_history]
 other = "Historie"
-[nav_uses]
-other = "Používám"
+[nav_highlights]
+other = "Zvýrazňuji"
 [nav_now]
 other = "Teď"
 [nav_search]
@@ -106,3 +106,15 @@ other = "Kontakt"
 other = "Vytvořeno pomocí Hugo."
 [present]
 other = "současnost"
+
+[rss]
+other = "RSS"
+
+[ai_usage]
+other = "Použití AI"
+[ai_none]
+other = "Bez AI"
+[ai_assisted]
+other = "S pomocí AI"
+[ai_heavy]
+other = "Hodně AI"
