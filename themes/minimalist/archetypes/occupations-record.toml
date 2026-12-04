@@ -1,0 +1,6 @@
+kind = "employment"
+# organization_ref = "/orgs/example-org"
+start_date = {{ .Date.Format "2006-01-02" }}
+# end_date = {{ .Date.Format "2006-01-02" }}
+# color = "#917aa9"
+# symbol = "■"

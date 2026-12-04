@@ -1,0 +1,15 @@
+start_date = {{ .Date.Format "2006-01-02" }}
+# end_date = {{ .Date.Format "2006-01-02" }}
+pride = 3
+difficulty = 3
+kind = ""
+languages = []
+occupation_refs = []
+# place = ""
+# color = ""
+# apps = []
+# ai = "none" # none | assisted | heavy
+
+# [[links]]
+# name = "Source code"
+# url = "https://example.com/"
