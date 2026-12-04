@@ -121,7 +121,10 @@ site/
 │   ├── highlights/
 │   │   ├── _index.en.md
 │   │   ├── _index.cs.md
-│   │   └── highlights.toml
+│   │   └── <item-slug>/
+│   │       ├── index.en.md
+│   │       ├── index.cs.md
+│   │       └── record.toml
 │   ├── now/
 │   │   ├── index.en.md
 │   │   └── index.cs.md
@@ -169,7 +172,7 @@ The site repository owns its content, TOML record schemas, WASM manifest, valida
 - Use page bundles for individual blog posts, projects, organizations, and occupations.
 - Keep prose and translated descriptions in each page's Markdown file.
 - Keep language-neutral, structured facts in a shared `record.toml` beside the page bundle's `index.*.md` files.
-- Keep overview/section metadata in the relevant section bundle resource (for example `content/highlights/highlights.toml`).
+- For list-like sections that need full per-language fields, use per-item page bundles (example: `content/highlights/<slug>/` with `record.toml` + `index.en.md`/`index.cs.md`).
 - Do not hardcode personal data, navigation items, footer links, or lists of entities inside layouts. Define navigation in `data/nav.toml` and footer links in `data/footer.toml`; render them in templates.
 - Use Hugo front matter for page-level facts such as `title`, `date`, `draft`, `slug`, `aliases`, and `lastmod`.
 - Use directory/content paths as stable entity identifiers; do not repeat an `id` field that duplicates the directory name.
@@ -264,29 +267,32 @@ Show project `kind` subtly, never as a prominent colorful badge. Project links a
 
 There is one **Highlights** page. It is for things worth highlighting/liking (software, hardware, services, editors, operating systems, keyboards, platforms, shout-outs, etc.), including current and former items.
 
-Keep all entries in `content/highlights/highlights.toml`, as an array of tables:
+Use a page bundle per highlighted item under `content/highlights/<slug>/` (not one shared list file). Keep language-neutral facts in `record.toml`; keep localized title/link/description in `index.en.md` / `index.cs.md`. This gives full multilingual control (different links/descriptions per language). Highlight items should not render as standalone pages (`[build] render = "never", list = "local"`).
+
+Example `record.toml`:
 
 ```toml
-[[items]]
-name = "Neovim"
 kind = "editor"                     # Free-form
-url = "https://neovim.io/"          # Optional
 active_from = 2023-01-01
 # active_until omitted means currently used
+```
 
-description = """
+Example localized page (`index.en.md`):
+
+```toml
++++
+title = "Neovim"
+[params]
+link = "https://neovim.io/"        # Optional, can differ by language
+[build]
+render = "never"
+list = "local"
++++
+
 My primary text editor.
 
 - Modal editing
 - Lua configuration
-"""
-
-[[items]]
-name = "Visual Studio Code"
-kind = "editor"
-active_from = 2020-01-01
-active_until = 2023-01-01
-description = "Used before moving to Neovim."
 ```
 
 Descriptions are optional multiline TOML strings containing Markdown. Render with Hugo's Markdown renderer. Do not interpret Markdown as trusted raw HTML. `active_from` is required; `active_until` is optional. Upcoming items should not appear before their start date. Current items use normal styling. Past items remain visible as subdued/“ghost” entries by default because former favorites are part of the page's value. Preserve authored ordering unless there is a clear reason to sort.
