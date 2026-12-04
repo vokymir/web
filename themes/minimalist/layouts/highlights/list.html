@@ -21,7 +21,7 @@
             –
             {{- with .active_until }} <time datetime="{{ . }}">{{ . }}</time>{{ else }} {{ i18n "present" }}{{ end -}}
           </p>
-          {{- with .description }}<div class="prose">{{ . | markdownify }}</div>{{ end -}}
+          {{- with .description }}<div class="prose">{{ . }}</div>{{ end -}}
         </article>
       </li>
     {{- else -}}

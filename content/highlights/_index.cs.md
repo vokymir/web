@@ -1,9 +1,9 @@
 +++
-title = "Zvýrazňuji"
-description = "Věci, které se mi líbí a chci je zvýraznit."
+title = "Husťárny"
+description = "Věci, které se mi líbí a chci je ukázat světu."
 
 [build]
 publishResources = false
 +++
 
-Věci, které se mi líbí, používám je a chci je zvýraznit.
+Věci, které se mi líbí a/nebo je používám a chci je ukázat světu.

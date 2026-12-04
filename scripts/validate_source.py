@@ -79,6 +79,21 @@ def check_record_occupation(path: Path, data: dict):
         err(f"{path}: symbol must be non-empty string")
 
 
+
+def check_record_highlight(path: Path, data: dict):
+    if not isinstance(data.get('kind'), str) or not data['kind'].strip():
+        err(f"{path}: missing/invalid kind")
+    if 'active_from' not in data:
+        err(f"{path}: missing active_from")
+    else:
+        check_date(path, data['active_from'], 'active_from')
+    if 'active_until' in data:
+        check_date(path, data['active_until'], 'active_until')
+        try:
+            if data['active_until'] < data['active_from']:
+                err(f"{path}: active_until before active_from")
+        except Exception:
+            pass
 def check_record_project(path: Path, data: dict):
     if 'start_date' not in data:
         err(f"{path}: missing start_date")
@@ -165,6 +180,8 @@ def main():
             check_record_occupation(path, data)
         elif rel.match('content/projects/*/record.toml'):
             check_record_project(path, data)
+        elif rel.match('content/highlights/*/record.toml'):
+            check_record_highlight(path, data)
         elif rel.match('content/highlights/*.toml'):
             items = data.get('items')
             if not isinstance(items, list):
@@ -220,7 +237,7 @@ def main():
                         err(f"{path}: apps[{i}] sha256 must be 64 hex chars")
 
     # Required bundles have record.toml
-    for section in ('orgs', 'occupations', 'projects'):
+    for section in ('orgs', 'occupations', 'projects', 'highlights'):
         sec = ROOT / 'content' / section
         if not sec.exists():
             continue

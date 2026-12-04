@@ -1,11 +1,22 @@
 {{- $page := . -}}
-{{- $res := $page.Resources.GetMatch "highlights.toml" -}}
-{{- if not $res -}}
-{{- errorf "Missing highlights.toml in %s" $page.File.Path -}}
+{{- $items := slice -}}
+{{- range sort $page.RegularPages "File.ContentBaseName" -}}
+  {{- $p := . -}}
+  {{- $r := dict -}}
+  {{- $res := $p.Resources.GetMatch "record.toml" -}}
+  {{- if $res -}}
+    {{- $result := try ($res | transform.Unmarshal) -}}
+    {{- if $result.Err -}}{{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}{{- end -}}
+    {{- $r = $result.Value -}}
+  {{- end -}}
+  {{- $items = $items | append (dict
+    "name" $p.LinkTitle
+    "url" ($p.Params.link | default $p.Params.url)
+    "kind" (default "" $r.kind)
+    "active_from" $r.active_from
+    "active_until" $r.active_until
+    "description" $p.Content
+    "page" $p
+  ) -}}
 {{- end -}}
-{{- $result := try ($res | transform.Unmarshal) -}}
-{{- if $result.Err -}}
-{{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}
-{{- end -}}
-{{- $data := $result.Value -}}
-{{- return (default (slice) $data.items) -}}
+{{- return $items -}}
