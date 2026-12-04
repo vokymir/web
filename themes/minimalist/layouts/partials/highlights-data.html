@@ -1,17 +1,11 @@
 {{- $page := . -}}
 {{- $res := $page.Resources.GetMatch "highlights.toml" -}}
 {{- if not $res -}}
-  {{- $res = $page.Resources.GetMatch "uses.toml" -}}
-{{- end -}}
-{{- if not $res -}}
-  {{- $res = $page.Resources.GetMatch "like.toml" -}}
-{{- end -}}
-{{- if not $res -}}
-  {{- errorf "Missing highlights.toml (or legacy uses.toml/like.toml) in %s" $page.File.Path -}}
+{{- errorf "Missing highlights.toml in %s" $page.File.Path -}}
 {{- end -}}
 {{- $result := try ($res | transform.Unmarshal) -}}
 {{- if $result.Err -}}
-  {{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}
+{{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}
 {{- end -}}
 {{- $data := $result.Value -}}
 {{- return (default (slice) $data.items) -}}

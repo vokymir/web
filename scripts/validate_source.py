@@ -165,7 +165,7 @@ def main():
             check_record_occupation(path, data)
         elif rel.match('content/projects/*/record.toml'):
             check_record_project(path, data)
-        elif rel.match('content/highlights/*.toml') or rel.match('content/like/like.toml'):
+        elif rel.match('content/highlights/*.toml'):
             items = data.get('items')
             if not isinstance(items, list):
                 err(f"{path}: items must be array")

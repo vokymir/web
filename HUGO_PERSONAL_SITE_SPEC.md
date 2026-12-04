@@ -118,10 +118,10 @@ site/
 │   │       ├── index.en.md
 │   │       ├── index.cs.md
 │   │       └── record.toml
-│   ├── uses/
+│   ├── highlights/
 │   │   ├── _index.en.md
 │   │   ├── _index.cs.md
-│   │   └── uses.toml
+│   │   └── highlights.toml
 │   ├── now/
 │   │   ├── index.en.md
 │   │   └── index.cs.md
@@ -169,8 +169,8 @@ The site repository owns its content, TOML record schemas, WASM manifest, valida
 - Use page bundles for individual blog posts, projects, organizations, and occupations.
 - Keep prose and translated descriptions in each page's Markdown file.
 - Keep language-neutral, structured facts in a shared `record.toml` beside the page bundle's `index.*.md` files.
-- Keep overview/section metadata in the relevant section bundle resource (for example `content/uses/uses.toml`).
-- Do not hardcode personal data or lists of entities inside layouts.
+- Keep overview/section metadata in the relevant section bundle resource (for example `content/highlights/highlights.toml`).
+- Do not hardcode personal data, navigation items, footer links, or lists of entities inside layouts. Define navigation in `data/nav.toml` and footer links in `data/footer.toml`; render them in templates.
 - Use Hugo front matter for page-level facts such as `title`, `date`, `draft`, `slug`, `aliases`, and `lastmod`.
 - Use directory/content paths as stable entity identifiers; do not repeat an `id` field that duplicates the directory name.
 - Prefer TOML date literals (`YYYY-MM-DD`) for dates, not quoted strings.
@@ -244,6 +244,7 @@ occupation_refs = [
 ]
 place = "Prague"                       # Optional explicit location; usually derive context from occupations
 color = "#526b8a"                      # Optional explicit project color override
+ai = "assisted"                        # Optional: "none" | "assisted" | "heavy"
 apps = ["physics-simulator"]           # Optional WASM app slugs
 
 links = [
@@ -253,17 +254,17 @@ links = [
 ]
 ```
 
-`pride` and `difficulty` must be integers from 1 to 5. `start_date` is required for public projects included in History; `end_date` is optional. Validate optional URLs and require each custom link to have a nonempty `name` and valid `url`.
+`pride` and `difficulty` must be integers from 1 to 5. `start_date` is required for public projects included in History; `end_date` is optional. `ai` is optional and, when present, must be one of `none`, `assisted`, or `heavy` (displayed as “No AI used”, “AI assisted”, “Heavy AI”). Validate optional URLs and require each custom link to have a nonempty `name` and valid `url`.
 
 A project's “where” should normally be derived from its linked occupations and their organizations. Use `place` only for an additional real-world location or context not represented by an organization. If there are no occupations and no place, display an appropriate neutral label such as “Independent / personal project.”
 
 Show project `kind` subtly, never as a prominent colorful badge. Project links are a flexible array of `{ name, url }` inline tables; do not add one hardcoded field per link category.
 
-### Uses (formerly “Tools”)
+### Highlights (formerly “Uses” / “Tools”)
 
-There is one **Uses** page, not separate Tools and Setup pages. It includes anything currently or formerly used or worth mentioning: software, hardware, services, editors, operating systems, keyboards, platforms, and shout-outs.
+There is one **Highlights** page. It is for things worth highlighting/liking (software, hardware, services, editors, operating systems, keyboards, platforms, shout-outs, etc.), including current and former items.
 
-Keep all entries in `content/uses/uses.toml`, as an array of tables:
+Keep all entries in `content/highlights/highlights.toml`, as an array of tables:
 
 ```toml
 [[items]]
@@ -413,6 +414,7 @@ Do not rely only on Hugo's path warnings: implement an explicit validator that c
 - Images, tables, iframes, and code blocks must not cause horizontal page overflow.
 - Tables may use a horizontally scrollable wrapper on narrow screens.
 - Code blocks retain whitespace and scroll horizontally; inline code may wrap.
+- Blog/project images should look good by default: responsive (`max-width: 100%`), block layout, sensible spacing, optional border/caption styling, and no horizontal overflow.
 - Footer must remain at the bottom on short pages and naturally follow content on long pages. Use a full-height flex column shell (`min-height: 100svh`, `main { flex: 1 }`, footer at end); include a `100vh` fallback if needed.
 
 ### Motion and interaction states
@@ -495,13 +497,13 @@ Accessibility is part of the implementation, not a finishing pass.
 
 ## 15. Navigation and pages
 
-Main navigation, in this order or similarly compact order:
+Main navigation, in this order or similarly compact order (defined in `data/nav.toml`, not hardcoded in templates):
 
 1. About
 2. Blog
 3. Projects
 4. History
-5. Uses
+5. Highlights
 6. Now
 7. Search
 
@@ -515,7 +517,7 @@ Required pages/features:
 - Organizations: overview and detail pages.
 - Occupations: overview and detail pages.
 - History: desktop expanded timeline + mobile chronological list + progressive-enhancement filters.
-- Uses: current and former items.
+- Highlights: things worth highlighting/liking (software, hardware, services, etc.), including current and former items.
 - Now: concise current status page.
 - Search: Pagefind UI in both languages.
 - 404: helpful custom not-found page.
@@ -525,7 +527,7 @@ Required pages/features:
 
 Also provide sitemap, robots.txt, canonical URLs, hreflang, Open Graph/social metadata, RSS, favicon, and a print stylesheet where useful.
 
-Do not add taxonomies, separate software/hardware pages, individual Uses item pages, a database, or an API unless a real requirement emerges.
+Do not add taxonomies, separate software/hardware pages, individual Highlights item pages, a database, or an API unless a real requirement emerges.
 
 ## 16. Build and validation pipeline
 
@@ -558,7 +560,7 @@ Implement incrementally. Do not build the complex timeline before the basic cont
 1. Create/activate the reusable theme; establish TOML config, EN/CS routing, semantic base HTML, skip link, navigation, footer, minimal responsive CSS, and basic home page.
 2. Implement page-bundle conventions and TOML resource loading.
 3. Implement source validation and the normalized relationship model (organization → derived occupations; occupation → derived projects).
-4. Build organization, occupation, project, blog, and Uses layouts/overviews.
+4. Build organization, occupation, project, blog, and Highlights layouts/overviews.
 5. Add Now, homepage latest items, CV, privacy, 404, RSS, sitemap, metadata, and redirect handling.
 6. Implement WASM mount, lock manifest, downloader, shortcode, and strict route collision checks.
 7. Implement History desktop/mobile views and JS filters.
