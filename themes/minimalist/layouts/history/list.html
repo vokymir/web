@@ -1,0 +1,180 @@
+{{ define "main" }}
+{{- .Store.Set "hasHistoryFilters" true -}}
+<section>
+  <h1>{{ .Title }}</h1>
+  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+
+  {{- $projects := where site.RegularPages "Section" "projects" -}}
+  {{- $projects = where $projects "Lang" .Lang -}}
+  {{- $occupations := where site.RegularPages "Section" "occupations" -}}
+  {{- $occupations = where $occupations "Lang" .Lang -}}
+
+  {{- $years := slice -}}
+  {{- $orgs := slice -}}
+  {{- $langs := slice -}}
+  {{- range $projects -}}
+    {{- $r := partial "records/project.html" . -}}
+    {{- $years = $years | append (time $r.start_date).Year -}}
+    {{- with $r.end_date }}{{ $years = $years | append (time .).Year }}{{ end -}}
+    {{- range (default (slice) $r.languages) }}{{ $langs = $langs | append . }}{{ end -}}
+  {{- end -}}
+  {{- range $occupations -}}
+    {{- $r := partial "records/occupation.html" . -}}
+    {{- $years = $years | append (time $r.start_date).Year -}}
+    {{- with $r.end_date }}{{ $years = $years | append (time .).Year }}{{ else }}{{ $years = $years | append now.Year }}{{ end -}}
+    {{- with $r.organization_ref -}}
+      {{- $org := site.GetPage . -}}
+      {{- if $org -}}{{ $orgs = $orgs | append $org -}}{{ end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $years = sort ($years | uniq) -}}
+  {{- $orgs = $orgs | uniq -}}
+  {{- $langs = sort ($langs | uniq) -}}
+
+  <form class="filters" id="history-filters" hidden>
+    <strong>{{ i18n "filters" }}</strong>
+    <div class="filter-grid">
+      <label>{{ i18n "filter_year" }}
+        <select name="year">
+          <option value="">{{ i18n "filters" }}: {{ i18n "filter_year" }}</option>
+          {{- range $years }}<option value="{{ . }}">{{ . }}</option>{{ end -}}
+        </select>
+      </label>
+      <label>{{ i18n "filter_organization" }}
+        <select name="organization">
+          <option value="">{{ i18n "filter_organization" }}</option>
+          {{- range sort $orgs "Title" }}<option value="/orgs/{{ .File.ContentBaseName }}">{{ .LinkTitle }}</option>{{ end -}}
+        </select>
+      </label>
+      <label>{{ i18n "filter_occupation" }}
+        <select name="occupation">
+          <option value="">{{ i18n "filter_occupation" }}</option>
+          {{- range sort $occupations "Title" }}<option value="/occupations/{{ .File.ContentBaseName }}">{{ .LinkTitle }}</option>{{ end -}}
+        </select>
+      </label>
+      <label>{{ i18n "filter_language" }}
+        <select name="language">
+          <option value="">{{ i18n "filter_language" }}</option>
+          {{- range $langs }}<option value="{{ . }}">{{ . }}</option>{{ end -}}
+        </select>
+      </label>
+      <label>{{ i18n "filter_difficulty" }}
+        <select name="difficulty">
+          <option value="">{{ i18n "filter_difficulty" }}</option>
+          {{- range seq 1 5 }}<option value="{{ . }}">{{ . }}</option>{{ end -}}
+        </select>
+      </label>
+      <label>{{ i18n "filter_pride" }}
+        <select name="pride">
+          <option value="">{{ i18n "filter_pride" }}</option>
+          {{- range seq 1 5 }}<option value="{{ . }}">{{ . }}</option>{{ end -}}
+        </select>
+      </label>
+    </div>
+    <div><button type="reset">{{ i18n "clear_filters" }}</button></div>
+  </form>
+
+  <div class="history-desktop">
+    <h2>{{ i18n "occupations" }}</h2>
+    <div class="timeline-occupations">
+      {{- range sort $occupations "Title" -}}
+        {{- $r := partial "records/occupation.html" . -}}
+        {{- $color := default site.Params.neutralOccupationColor $r.color -}}
+        {{- $orgPath := "" -}}
+        {{- $orgName := "" -}}
+        {{- with $r.organization_ref -}}
+          {{- $org := site.GetPage . -}}
+          {{- if $org -}}
+            {{- $orgPath = printf "/orgs/%s" $org.File.ContentBaseName -}}
+            {{- $orgName = $org.LinkTitle -}}
+            {{- if not $r.color -}}{{- $og := partial "records/org.html" $org -}}{{- with $og.color -}}{{- $color = . -}}{{- end -}}{{- end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $start := (time $r.start_date).Year -}}
+        {{- $end := now.Year -}}
+        {{- with $r.end_date }}{{ $end = (time .).Year }}{{ end -}}
+        <div class="occupation-bar history-item" data-kind="occupation" data-start="{{ $start }}" data-end="{{ $end }}" data-organization="{{ $orgPath }}" data-occupation="/occupations/{{ .File.ContentBaseName }}" style="border-left: 0.35rem solid {{ $color | safeCSS }};">
+          <details>
+            <summary>{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}{{ .LinkTitle }}</summary>
+            <p class="meta">{{ $r.kind }}</p>
+            <p class="meta"><time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time> – {{ with $r.end_date }}<time datetime="{{ . }}">{{ . }}</time>{{ else }}{{ i18n "present" }}{{ end }}</p>
+            {{- if $orgPath }}<p><a href="{{ (site.GetPage $r.organization_ref).RelPermalink }}">{{ $orgName }}</a></p>{{ else }}<p class="muted">{{ i18n "independent_occupation" }}</p>{{ end -}}
+            <p><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></p>
+          </details>
+        </div>
+      {{- end -}}
+    </div>
+
+    <h2>{{ i18n "projects" }}</h2>
+    <ul class="timeline-list">
+      {{- range sort $projects "Date" "desc" -}}
+        {{- $r := partial "records/project.html" . -}}
+        {{- $color := default site.Params.neutralProjectColor $r.color -}}
+        {{- $occRefs := delimit (default (slice) $r.occupation_refs) " " -}}
+        {{- $orgRefs := slice -}}
+        {{- range (default (slice) $r.occupation_refs) -}}
+          {{- $occ := site.GetPage . -}}
+          {{- if $occ -}}
+            {{- $or := partial "records/occupation.html" $occ -}}
+            {{- with $or.organization_ref }}{{ $orgRefs = $orgRefs | append . }}{{ end -}}
+          {{- end -}}
+        {{- end -}}
+        {{- $orgRefs = delimit ($orgRefs | uniq) " " -}}
+        {{- $start := (time $r.start_date).Year -}}
+        {{- $end := $start -}}
+        {{- with $r.end_date }}{{ $end = (time .).Year }}{{ end -}}
+        <li class="timeline-item history-item entity-color" data-kind="project" data-start="{{ $start }}" data-end="{{ $end }}" data-organization="{{ $orgRefs }}" data-occupation="{{ $occRefs }}" data-languages="{{ delimit (default (slice) $r.languages) "|" }}" data-difficulty="{{ $r.difficulty }}" data-pride="{{ $r.pride }}" style="--entity-color: {{ $color | safeCSS }};">
+          <p class="meta"><time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>{{ with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end }}</p>
+          <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+          <p class="meta">{{ i18n "difficulty" }}: {{ $r.difficulty }}/5 · {{ i18n "pride" }}: {{ $r.pride }}/5{{ with $r.languages }} · {{ delimit . ", " }}{{ end }}</p>
+          <p>
+            {{- $first := true -}}
+            {{- range (default (slice) $r.occupation_refs) -}}
+              {{- $occ := site.GetPage . -}}
+              {{- if $occ -}}{{ if not $first }}, {{ end }}<a href="{{ $occ.RelPermalink }}">{{ $occ.LinkTitle }}</a>{{ $first = false }}{{ end -}}
+            {{- else -}}
+              <span class="muted">{{ i18n "independent_project" }}</span>
+            {{- end -}}
+          </p>
+        </li>
+      {{- end -}}
+    </ul>
+  </div>
+
+  <div class="history-mobile">
+    <h2>{{ i18n "projects" }}</h2>
+    <ul class="card-list">
+      {{- range sort $projects "Date" "desc" -}}
+        {{- $r := partial "records/project.html" . -}}
+        {{- $occRefs := delimit (default (slice) $r.occupation_refs) " " -}}
+        {{- $orgRefs := slice -}}
+        {{- range (default (slice) $r.occupation_refs) -}}
+          {{- $occ := site.GetPage . -}}
+          {{- if $occ -}}{{- $or := partial "records/occupation.html" $occ -}}{{- with $or.organization_ref }}{{ $orgRefs = $orgRefs | append . }}{{ end -}}{{- end -}}
+        {{- end -}}
+        {{- $orgRefs = delimit ($orgRefs | uniq) " " -}}
+        {{- $start := (time $r.start_date).Year -}}
+        {{- $end := $start -}}
+        {{- with $r.end_date }}{{ $end = (time .).Year }}{{ end -}}
+        <li class="card entity-color history-item" data-kind="project" data-start="{{ $start }}" data-end="{{ $end }}" data-organization="{{ $orgRefs }}" data-occupation="{{ $occRefs }}" data-languages="{{ delimit (default (slice) $r.languages) "|" }}" data-difficulty="{{ $r.difficulty }}" data-pride="{{ $r.pride }}" style="--entity-color: {{ (default site.Params.neutralProjectColor $r.color) | safeCSS }};">
+          <article>
+            <p class="meta"><time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>{{ with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end }}</p>
+            <h3><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h3>
+            <p class="meta">{{ i18n "difficulty" }}: {{ $r.difficulty }}/5 · {{ i18n "pride" }}: {{ $r.pride }}/5{{ with $r.languages }} · {{ delimit . ", " }}{{ end }}</p>
+            <p>
+              {{- $first := true -}}
+              {{- range (default (slice) $r.occupation_refs) -}}
+                {{- $occ := site.GetPage . -}}
+                {{- if $occ -}}{{ if not $first }}, {{ end }}<a href="{{ $occ.RelPermalink }}">{{ $occ.LinkTitle }}</a>{{ $first = false }}{{ end -}}
+              {{- else -}}
+                <span class="muted">{{ i18n "independent_project" }}</span>
+              {{- end -}}
+            </p>
+          </article>
+        </li>
+      {{- end -}}
+    </ul>
+  </div>
+  <p id="history-no-results" class="muted" hidden>{{ i18n "no_results" }}</p>
+</section>
+{{ end }}

@@ -1,0 +1,7 @@
+<div>
+  <span>{{ site.Params.author.name }}</span>
+  {{- with site.Params.cvPath }}<a href="{{ . }}">{{ i18n "cv" }}</a>{{ end -}}
+  {{- with site.GetPage "/privacy" }}<a href="{{ .RelPermalink }}">{{ i18n "privacy" }}</a>{{ end -}}
+  {{- with .OutputFormats.Get "RSS" -}}<a href="{{ .RelPermalink }}">RSS</a>{{- end -}}
+</div>
+<div class="muted">{{ i18n "footer_note" }}</div>

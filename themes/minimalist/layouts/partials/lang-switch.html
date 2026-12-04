@@ -1,0 +1,19 @@
+{{- $current := . -}}
+{{- $all := slice $current -}}
+{{- if .IsTranslated -}}
+  {{- $all = .AllTranslations -}}
+{{- end -}}
+<nav class="lang-switch" aria-label="{{ i18n "language_switch" }}">
+  <ul>
+    {{- range hugo.Sites -}}
+      {{- $lang := .Language -}}
+      {{- $target := index (where $all "Language.Lang" $lang.Lang) 0 -}}
+      {{- if not $target -}}
+        {{- $target = .Home -}}
+      {{- end -}}
+      <li>
+        <a href="{{ $target.RelPermalink }}" lang="{{ $lang.Lang }}" hreflang="{{ $lang.Lang }}"{{ if eq $lang.Lang $current.Language.Lang }} aria-current="true"{{ end }}>{{ $lang.Label }}</a>
+      </li>
+    {{- end -}}
+  </ul>
+</nav>

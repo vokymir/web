@@ -1,0 +1,108 @@
+[nav_about]
+other = "About"
+[nav_blog]
+other = "Blog"
+[nav_projects]
+other = "Projects"
+[nav_history]
+other = "History"
+[nav_uses]
+other = "Uses"
+[nav_now]
+other = "Now"
+[nav_search]
+other = "Search"
+[skip_to_content]
+other = "Skip to content"
+[language_switch]
+other = "Language"
+[latest]
+other = "Latest"
+[all_blog]
+other = "All blog posts"
+[all_projects]
+other = "All projects"
+[read_more]
+other = "Read more"
+[organizations]
+other = "Organizations"
+[occupations]
+other = "Occupations"
+[projects]
+other = "Projects"
+[website]
+other = "Website"
+[links]
+other = "Links"
+[start_date]
+other = "Start"
+[end_date]
+other = "End"
+[ongoing]
+other = "ongoing"
+[current]
+other = "currently used"
+[former]
+other = "formerly used"
+[difficulty]
+other = "Difficulty"
+[pride]
+other = "Pride"
+[languages_label]
+other = "Languages"
+[kind]
+other = "Kind"
+[place]
+other = "Place"
+[organization]
+other = "Organization"
+[independent_project]
+other = "Independent / personal project"
+[independent_occupation]
+other = "Independent"
+[related_projects]
+other = "Projects"
+[related_occupations]
+other = "Occupations"
+[open_fullscreen]
+other = "Open full-screen app"
+[search_placeholder]
+other = "Search the site..."
+[search_requires_js]
+other = "Search requires JavaScript."
+[filters]
+other = "Filters"
+[filter_year]
+other = "Year"
+[filter_organization]
+other = "Organization"
+[filter_occupation]
+other = "Occupation"
+[filter_language]
+other = "Programming language"
+[filter_difficulty]
+other = "Difficulty"
+[filter_pride]
+other = "Pride"
+[clear_filters]
+other = "Clear filters"
+[no_results]
+other = "No matching items."
+[last_updated]
+other = "Last updated"
+[page_not_found]
+other = "Page not found"
+[page_not_found_text]
+other = "The page you requested does not exist."
+[go_home]
+other = "Go to the home page"
+[privacy]
+other = "Privacy"
+[cv]
+other = "CV"
+[contact]
+other = "Contact"
+[footer_note]
+other = "Built with Hugo."
+[present]
+other = "present"

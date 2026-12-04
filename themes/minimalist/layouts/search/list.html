@@ -1,0 +1,10 @@
+{{ define "main" }}
+{{- .Store.Set "hasSearch" true -}}
+<section>
+  <h1>{{ .Title }}</h1>
+  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+  <p id="search-note" class="muted">{{ i18n "search_requires_js" }}</p>
+  <div id="search" data-placeholder="{{ i18n "search_placeholder" }}" data-lang="{{ site.Language.Lang }}"></div>
+  <noscript><p class="muted">{{ i18n "search_requires_js" }}</p></noscript>
+</section>
+{{ end }}

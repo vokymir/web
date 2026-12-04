@@ -1,0 +1,14 @@
+{{- $occ := .occupation -}}
+{{- $lang := .lang -}}
+{{- $occPath := printf "/occupations/%s" $occ.File.ContentBaseName -}}
+{{- $out := slice -}}
+{{- range where site.RegularPages "Section" "projects" -}}
+  {{- if ne .Lang $lang }}{{ continue }}{{ end -}}
+  {{- $r := partial "records/project.html" . -}}
+  {{- $hit := false -}}
+  {{- range (default (slice) $r.occupation_refs) -}}
+    {{- if eq . $occPath -}}{{- $hit = true -}}{{- end -}}
+  {{- end -}}
+  {{- if $hit -}}{{- $out = $out | append . -}}{{- end -}}
+{{- end -}}
+{{- return $out -}}

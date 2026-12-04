@@ -1,0 +1,12 @@
+{{- $page := .page -}}
+{{- $name := default "record.toml" .name -}}
+{{- $res := $page.Resources.GetMatch $name -}}
+{{- if not $res -}}
+  {{- errorf "Missing %s in %s" $name $page.File.Path -}}
+{{- end -}}
+{{- $data := dict -}}
+{{- $result := try ($res | transform.Unmarshal) -}}
+{{- if $result.Err -}}
+  {{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}
+{{- end -}}
+{{- return $result.Value -}}

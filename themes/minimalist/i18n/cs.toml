@@ -1,0 +1,108 @@
+[nav_about]
+other = "O mně"
+[nav_blog]
+other = "Blog"
+[nav_projects]
+other = "Projekty"
+[nav_history]
+other = "Historie"
+[nav_uses]
+other = "Používám"
+[nav_now]
+other = "Teď"
+[nav_search]
+other = "Hledání"
+[skip_to_content]
+other = "Přeskočit na obsah"
+[language_switch]
+other = "Jazyk"
+[latest]
+other = "Nejnovější"
+[all_blog]
+other = "Všechny příspěvky"
+[all_projects]
+other = "Všechny projekty"
+[read_more]
+other = "Číst dál"
+[organizations]
+other = "Organizace"
+[occupations]
+other = "Aktivity"
+[projects]
+other = "Projekty"
+[website]
+other = "Web"
+[links]
+other = "Odkazy"
+[start_date]
+other = "Začátek"
+[end_date]
+other = "Konec"
+[ongoing]
+other = "probíhá"
+[current]
+other = "používám nyní"
+[former]
+other = "dříve"
+[difficulty]
+other = "Náročnost"
+[pride]
+other = "Hrdost"
+[languages_label]
+other = "Jazyky"
+[kind]
+other = "Druh"
+[place]
+other = "Místo"
+[organization]
+other = "Organizace"
+[independent_project]
+other = "Nezávislý / osobní projekt"
+[independent_occupation]
+other = "Nezávislé"
+[related_projects]
+other = "Projekty"
+[related_occupations]
+other = "Aktivity"
+[open_fullscreen]
+other = "Otevřít aplikaci na celou obrazovku"
+[search_placeholder]
+other = "Hledat na webu..."
+[search_requires_js]
+other = "Hledání vyžaduje JavaScript."
+[filters]
+other = "Filtry"
+[filter_year]
+other = "Rok"
+[filter_organization]
+other = "Organizace"
+[filter_occupation]
+other = "Aktivita"
+[filter_language]
+other = "Programovací jazyk"
+[filter_difficulty]
+other = "Náročnost"
+[filter_pride]
+other = "Hrdost"
+[clear_filters]
+other = "Zrušit filtry"
+[no_results]
+other = "Žádné odpovídající položky."
+[last_updated]
+other = "Naposledy aktualizováno"
+[page_not_found]
+other = "Stránka nenalezena"
+[page_not_found_text]
+other = "Požadovaná stránka neexistuje."
+[go_home]
+other = "Přejít na úvodní stránku"
+[privacy]
+other = "Soukromí"
+[cv]
+other = "CV"
+[contact]
+other = "Kontakt"
+[footer_note]
+other = "Vytvořeno pomocí Hugo."
+[present]
+other = "současnost"

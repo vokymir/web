@@ -1,0 +1,32 @@
+{{ define "main" }}
+<section>
+  <h1>{{ .Title }}</h1>
+  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+  {{- $items := partial "uses-data.html" . -}}
+  <ul class="card-list">
+    {{- range $items -}}
+      {{- $active := not .active_until -}}
+      <li class="card{{ if not $active }} ghost{{ end }}">
+        <article>
+          <p class="meta">
+            <span class="pill">{{ .kind }}</span>
+            {{- if $active }} <span>{{ i18n "current" }}</span>{{ else }} <span>{{ i18n "former" }}</span>{{ end -}}
+          </p>
+          <h2>
+            {{- $name := .name -}}
+            {{- with .url -}}<a href="{{ . }}">{{ $name }}</a>{{- else -}}{{ $name }}{{- end -}}
+          </h2>
+          <p class="meta">
+            <time datetime="{{ .active_from }}">{{ .active_from }}</time>
+            –
+            {{- with .active_until }} <time datetime="{{ . }}">{{ . }}</time>{{ else }} {{ i18n "present" }}{{ end -}}
+          </p>
+          {{- with .description }}<div class="prose">{{ . | markdownify }}</div>{{ end -}}
+        </article>
+      </li>
+    {{- else -}}
+      <li class="muted">{{ i18n "no_results" }}</li>
+    {{- end -}}
+  </ul>
+</section>
+{{ end }}

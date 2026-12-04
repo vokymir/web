@@ -1,0 +1,87 @@
+{{ define "main" }}
+{{- $r := partial "records/project.html" . -}}
+{{- $color := default site.Params.neutralProjectColor $r.color -}}
+{{- $occColors := slice -}}
+{{- $occPages := slice -}}
+{{- range (default (slice) $r.occupation_refs) -}}
+  {{- $ref := . -}}
+  {{- $occ := site.GetPage $ref -}}
+  {{- if not $occ -}}{{- errorf "Project %s references missing occupation %q" $.File.Path $ref -}}{{- end -}}
+  {{- if ne $occ.Section "occupations" -}}{{- errorf "Project %s occupation ref %q is not an occupation" $.File.Path $ref -}}{{- end -}}
+  {{- $occPages = $occPages | append $occ -}}
+  {{- $or := partial "records/occupation.html" $occ -}}
+  {{- $oc := $or.color -}}
+  {{- if not $oc -}}
+    {{- with $or.organization_ref -}}
+      {{- $org := site.GetPage . -}}
+      {{- if not $org -}}{{- errorf "Occupation %s references missing organization %q" $occ.File.Path . -}}{{- end -}}
+      {{- $ogr := partial "records/org.html" $org -}}
+      {{- $oc = $ogr.color -}}
+    {{- end -}}
+  {{- end -}}
+  {{- if not $oc -}}{{- $oc = site.Params.neutralOccupationColor -}}{{- end -}}
+  {{- $occColors = $occColors | append $oc -}}
+{{- end -}}
+{{- $style := printf "--entity-color: %s;" ($color | safeCSS) -}}
+{{- $class := "entity-color" -}}
+{{- if gt (len $occColors) 1 -}}
+  {{- $uniq := $occColors | uniq -}}
+  {{- if gt (len $uniq) 1 -}}
+    {{- $stops := slice -}}
+    {{- $n := len $uniq -}}
+    {{- range $i, $c := $uniq -}}
+      {{- $start := mul (div 100.0 $n) $i -}}
+      {{- $end := mul (div 100.0 $n) (add $i 1) -}}
+      {{- $stops = $stops | append (printf "%s %.2f%% %.2f%%" ($c | safeCSS) $start $end) -}}
+    {{- end -}}
+    {{- $style = printf "--gradient-colors: %s;" (delimit $stops ", ") -}}
+    {{- $class = "entity-gradient" -}}
+  {{- else if not $r.color -}}
+    {{- $style = printf "--entity-color: %s;" ((index $uniq 0) | safeCSS) -}}
+  {{- end -}}
+{{- else if and (eq (len $occColors) 1) (not $r.color) -}}
+  {{- $style = printf "--entity-color: %s;" ((index $occColors 0) | safeCSS) -}}
+{{- end -}}
+<article class="{{ $class }}" style="{{ $style | safeCSS }}">
+  <header>
+    <p class="meta"><a href="{{ (site.GetPage "/projects").RelPermalink }}">{{ i18n "nav_projects" }}</a></p>
+    <h1>{{ .Title }}</h1>
+    <p class="meta">
+      {{- with $r.kind }}<span class="pill">{{ . }}</span> {{ end -}}
+      <time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>
+      {{- with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end -}}
+    </p>
+  </header>
+  <div class="prose">{{ .Content }}</div>
+
+  <dl>
+    <dt>{{ i18n "difficulty" }}</dt><dd>{{ $r.difficulty }}/5</dd>
+    <dt>{{ i18n "pride" }}</dt><dd>{{ $r.pride }}/5</dd>
+    {{- with $r.languages }}<dt>{{ i18n "languages_label" }}</dt><dd>{{ delimit . ", " }}</dd>{{ end -}}
+    {{- with $r.place }}<dt>{{ i18n "place" }}</dt><dd>{{ . }}</dd>{{ end -}}
+    <dt>{{ i18n "related_occupations" }}</dt>
+    <dd>
+      {{- if gt (len $occPages) 0 -}}
+        <ul class="plain-list">
+          {{- range $occPages -}}<li><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></li>{{- end -}}
+        </ul>
+      {{- else -}}
+        {{ i18n "independent_project" }}
+      {{- end -}}
+    </dd>
+  </dl>
+
+  {{- with $r.links -}}
+  <h2>{{ i18n "links" }}</h2>
+  <ul>
+    {{- range . -}}
+      <li><a href="{{ .url }}">{{ .name }}</a></li>
+    {{- end -}}
+  </ul>
+  {{- end -}}
+
+  {{- range (default (slice) $r.apps) -}}
+    {{- partial "wasm-embed.html" (dict "app" . "title" .) -}}
+  {{- end -}}
+</article>
+{{ end }}

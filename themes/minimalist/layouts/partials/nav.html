@@ -1,0 +1,28 @@
+<nav class="main-nav" aria-label="Main">
+  <ul>
+    {{- $current := . -}}
+    {{- $items := slice
+      (dict "key" "nav_about" "page" site.Home)
+      (dict "key" "nav_blog" "page" (site.GetPage "/blog"))
+      (dict "key" "nav_projects" "page" (site.GetPage "/projects"))
+      (dict "key" "nav_history" "page" (site.GetPage "/history"))
+      (dict "key" "nav_uses" "page" (site.GetPage "/uses"))
+      (dict "key" "nav_now" "page" (site.GetPage "/now"))
+      (dict "key" "nav_search" "page" (site.GetPage "/search"))
+    -}}
+    {{- range $items -}}
+      {{- $key := .key -}}
+      {{- with .page -}}
+        {{- $active := false -}}
+        {{- if .IsHome -}}
+          {{- $active = $current.IsHome -}}
+        {{- else if eq $current.RelPermalink .RelPermalink -}}
+          {{- $active = true -}}
+        {{- else if and (ne .Section "") (eq $current.Section .Section) -}}
+          {{- $active = true -}}
+        {{- end -}}
+        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ i18n $key }}</a></li>
+      {{- end -}}
+    {{- end -}}
+  </ul>
+</nav>

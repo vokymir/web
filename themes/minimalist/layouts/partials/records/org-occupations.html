@@ -1,0 +1,12 @@
+{{- $org := .org -}}
+{{- $lang := .lang -}}
+{{- $orgPath := printf "/orgs/%s" $org.File.ContentBaseName -}}
+{{- $out := slice -}}
+{{- range where site.RegularPages "Section" "occupations" -}}
+  {{- if ne .Lang $lang }}{{ continue }}{{ end -}}
+  {{- $r := partial "records/occupation.html" . -}}
+  {{- if eq (default "" $r.organization_ref) $orgPath -}}
+    {{- $out = $out | append . -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

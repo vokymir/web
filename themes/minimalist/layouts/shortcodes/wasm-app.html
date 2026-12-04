@@ -1,0 +1,5 @@
+{{- $app := .Get "app" -}}
+{{- if not $app -}}{{- errorf "wasm-app shortcode requires app parameter on %s" .Page.File.Path -}}{{- end -}}
+{{- $height := default "600" (.Get "height") -}}
+{{- $title := default $app (.Get "title") -}}
+{{- partial "wasm-embed.html" (dict "app" $app "height" $height "title" $title) -}}

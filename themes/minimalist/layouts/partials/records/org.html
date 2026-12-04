@@ -1,0 +1,3 @@
+{{- $p := . -}}
+{{- $data := partial "record.html" (dict "page" $p "name" "record.toml") -}}
+{{- return $data -}}

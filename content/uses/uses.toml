@@ -1,0 +1,15 @@
+[[items]]
+name = "Hugo"
+kind = "software"
+url = "https://gohugo.io/"
+active_from = 2026-01-01
+description = """
+Static site generator used for this website.
+"""
+
+[[items]]
+name = "Example old tool"
+kind = "software"
+active_from = 2020-01-01
+active_until = 2022-01-01
+description = "Placeholder former tool entry."

@@ -1,0 +1,6 @@
+{{- $css := resources.Get "css/main.css" | minify | fingerprint -}}
+<link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}" crossorigin="anonymous">
+<link rel="stylesheet" href="/css/katex/katex.min.css">
+{{- if eq .Section "search" -}}
+<link rel="stylesheet" href="/pagefind/pagefind-ui.css">
+{{- end -}}

@@ -1,0 +1,12 @@
+{{- if .Store.Get "hasSearch" -}}
+<script src="/pagefind/pagefind-ui.js" defer></script>
+{{- $js := resources.Get "js/search.js" | minify | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end -}}
+{{- if .Store.Get "hasHistoryFilters" -}}
+{{- $js := resources.Get "js/history-filters.js" | minify | fingerprint -}}
+<script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" crossorigin="anonymous" defer></script>
+{{- end -}}
+{{- with site.Params.goatcounter -}}
+<script data-goatcounter="{{ . }}" async src="//gc.zgo.at/count.js"></script>
+{{- end -}}

@@ -1,3 +1,73 @@
 baseURL = 'https://jakubvokoun.eu/'
-locale = 'en-us'
 title = 'Jakub Vokoun'
+theme = 'minimalist'
+defaultContentLanguage = 'en'
+defaultContentLanguageInSubdir = false
+timeZone = 'Europe/Prague'
+enableGitInfo = true
+
+[params]
+  description = "Jakub Vokoun's personal website"
+  goatcounter = "https://jakubvokoun.goatcounter.com/count"
+  latestSections = ["blog", "projects"]
+  latestCount = 5
+  cvPath = "/downloads/cv.pdf"
+  neutralProjectColor = "#888888"
+  neutralOccupationColor = "#888888"
+  decorativePalette = ["#526b8a", "#917aa9", "#6a8f6b", "#b07a5a", "#7a8ea8"]
+
+  [params.author]
+    name = "Jakub Vokoun"
+    email = "me@jakubvokoun.eu"
+    email_cs = "ja@jakubvokoun.eu"
+
+[languages]
+  [languages.en]
+    label = "English"
+    weight = 1
+    title = "Jakub Vokoun"
+    [languages.en.params]
+      locale = "en-US"
+      description = "Personal website of Jakub Vokoun"
+
+  [languages.cs]
+    label = "Čeština"
+    weight = 2
+    title = "Jakub Vokoun"
+    [languages.cs.params]
+      locale = "cs-CZ"
+      description = "Osobní web Jakuba Vokouna"
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [["\\[", "\\]"], ["$$", "$$"]]
+          inline = [["\\(", "\\)"]]
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = false
+
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
+
+[taxonomies]
+
+[module]
+  [[module.mounts]]
+    source = "static"
+    target = "static"
+  [[module.mounts]]
+    source = "wasm"
+    target = "static"
+
+[build]
+  # default for site; page bundles can override with publishResources=false

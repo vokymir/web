@@ -1,0 +1,7 @@
+{{- $app := .app -}}
+{{- $title := default $app .title -}}
+{{- $height := default "600" .height -}}
+<div class="wasm-embed">
+  <iframe src="/{{ $app }}/" title="{{ $title }}" loading="lazy" height="{{ $height }}"></iframe>
+  <p><a href="/{{ $app }}/">{{ i18n "open_fullscreen" }}</a></p>
+</div>
