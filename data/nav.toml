@@ -1,34 +1,48 @@
 [[items]]
-key = "nav_about"
 page = "/"
 section = ""
+[items.label]
+en = "About"
+cs = "O mně"
 
 [[items]]
-key = "nav_blog"
 page = "/blog"
 section = "blog"
+[items.label]
+en = "Blog"
+cs = "Blog"
 
 [[items]]
-key = "nav_projects"
 page = "/projects"
 section = "projects"
+[items.label]
+en = "Projects"
+cs = "Projekty"
 
 [[items]]
-key = "nav_history"
 page = "/history"
 section = "history"
+[items.label]
+en = "History"
+cs = "Historie"
 
 [[items]]
-key = "nav_highlights"
 page = "/highlights"
 section = "highlights"
+[items.label]
+en = "Highlights"
+cs = "Cool věci"
 
 [[items]]
-key = "nav_now"
 page = "/now"
 section = "now"
+[items.label]
+en = "Now"
+cs = "Teď"
 
 [[items]]
-key = "nav_search"
 page = "/search"
 section = "search"
+[items.label]
+en = "Search"
+cs = "Hledání"

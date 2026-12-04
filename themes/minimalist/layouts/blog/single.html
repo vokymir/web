@@ -1,7 +1,7 @@
 {{ define "main" }}
 <article>
   <header>
-    <p class="meta"><a href="{{ (site.GetPage "/blog").RelPermalink }}">{{ i18n "nav_blog" }}</a></p>
+    {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></p>{{ end -}}
     <h1>{{ .Title }}</h1>
     <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
   </header>

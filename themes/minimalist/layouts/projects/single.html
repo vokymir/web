@@ -44,7 +44,7 @@
 {{- end -}}
 <article class="{{ $class }}" style="{{ $style | safeCSS }}">
   <header>
-    <p class="meta"><a href="{{ (site.GetPage "/projects").RelPermalink }}">{{ i18n "nav_projects" }}</a></p>
+    {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></p>{{ end -}}
     <h1>{{ .Title }}</h1>
     <p class="meta">
       {{- with $r.kind }}<span class="pill">{{ . }}</span> {{ end -}}

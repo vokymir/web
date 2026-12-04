@@ -1,16 +1,23 @@
 <div class="footer-links">
-	<span>{{ site.Params.author.name }}</span>
-	{{- range hugo.Data.footer.links -}}
-	{{- $item := . -}}
-	{{- if $item.rss -}}
-	{{- with $.OutputFormats.Get "RSS" -}}<a href="{{ .RelPermalink }}">RSS</a>{{- end -}}
-	{{- else if $item.page -}}
-	{{- with site.GetPage $item.page -}}<a href="{{ .RelPermalink }}">{{ i18n $item.key }}</a>{{- end -}}
-	{{- else if $item.param -}}
-	{{- with index site.Params $item.param -}}<a href="{{ . }}">{{ i18n $item.key }}</a>{{- end -}}
-	{{- else if $item.url -}}
-	<a href="{{ $item.url }}">{{ i18n $item.key }}</a>
-	{{- end -}}
-	{{- end -}}
+  <span>{{ site.Params.author.name }}</span>
+  {{- range hugo.Data.footer.links -}}
+    {{- $item := . -}}
+    {{- $label := index $item.label site.Language.Lang | default (index $item.label "en") | default "" -}}
+    {{- if $item.rss -}}
+      {{- with $.OutputFormats.Get "RSS" -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
+    {{- else if $item.page -}}
+      {{- with site.GetPage $item.page -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
+    {{- else if $item.url -}}
+      <a href="{{ $item.url }}">{{ $label }}</a>
+    {{- end -}}
+  {{- end -}}
 </div>
-<div class="muted">Built with <a href="https://gohugo.io/">Hugo</a></div>
+<div class="muted">
+  {{- range $i, $n := hugo.Data.footer.note -}}
+    {{- if $i }} {{ end -}}
+    {{- $label := index $n.label site.Language.Lang | default (index $n.label "en") | default "" -}}
+    {{- $url := $n.url | default "" -}}
+    {{- $text := $n.text | default "" -}}
+    {{- if $url -}}<a href="{{ $url }}">{{ $label }}</a>{{- else -}}{{ $text }}{{- end -}}
+  {{- end -}}
+</div>

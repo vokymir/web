@@ -1,17 +1,3 @@
-[nav_about]
-other = "About"
-[nav_blog]
-other = "Blog"
-[nav_projects]
-other = "Projects"
-[nav_history]
-other = "History"
-[nav_highlights]
-other = "Highlights"
-[nav_now]
-other = "Now"
-[nav_search]
-other = "Search"
 [skip_to_content]
 other = "Skip to content"
 [language_switch]
@@ -102,8 +88,6 @@ other = "Privacy"
 other = "CV"
 [contact]
 other = "Contact"
-[footer_note]
-other = "Built with Hugo."
 [present]
 other = "present"
 

@@ -1,12 +1,23 @@
 [[links]]
-key = "cv"
 url = "/downloads/cv.pdf"
-param = "cvPath"
+[links.label]
+en = "CV"
+cs = "CV"
 
 [[links]]
-key = "privacy"
 page = "/privacy"
+[links.label]
+en = "Privacy"
+cs = "Soukromí"
 
 [[links]]
-key = "rss"
 rss = true
+[links.label]
+en = "RSS"
+cs = "RSS"
+
+[[note]]
+url = "https://gohugo.io/"
+[note.label]
+en = "Built with Hugo"
+cs = "Vytvořeno pomocí Hugo"

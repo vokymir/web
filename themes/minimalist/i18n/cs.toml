@@ -1,17 +1,3 @@
-[nav_about]
-other = "O mně"
-[nav_blog]
-other = "Blog"
-[nav_projects]
-other = "Projekty"
-[nav_history]
-other = "Historie"
-[nav_highlights]
-other = "Cool věci"
-[nav_now]
-other = "Teď"
-[nav_search]
-other = "Hledání"
 [skip_to_content]
 other = "Přeskočit na obsah"
 [language_switch]
@@ -102,8 +88,6 @@ other = "Soukromí"
 other = "CV"
 [contact]
 other = "Kontakt"
-[footer_note]
-other = "Vytvořeno pomocí Hugo."
 [present]
 other = "současnost"
 

@@ -2,10 +2,11 @@
   <ul>
     {{- $current := . -}}
     {{- range hugo.Data.nav.items -}}
-      {{- $key := .key -}}
-      {{- $ref := .page -}}
-      {{- $section := default "" .section -}}
+      {{- $item := . -}}
+      {{- $ref := $item.page -}}
+      {{- $section := default "" $item.section -}}
       {{- $page := cond (eq $ref "/") site.Home (site.GetPage $ref) -}}
+      {{- $label := index $item.label site.Language.Lang | default (index $item.label "en") | default $ref -}}
       {{- with $page -}}
         {{- $active := false -}}
         {{- if .IsHome -}}
@@ -15,7 +16,7 @@
         {{- else if and (ne $section "") (eq $current.Section $section) -}}
           {{- $active = true -}}
         {{- end -}}
-        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ i18n $key }}</a></li>
+        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ $label }}</a></li>
       {{- end -}}
     {{- end -}}
   </ul>
