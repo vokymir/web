@@ -7,9 +7,11 @@
   <a class="skip-link" href="#content">{{ i18n "skip_to_content" }}</a>
   <header class="site-header">
     <div class="wrap">
-      <p class="site-title"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></p>
+      <div class="site-top">
+        <p class="site-title"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></p>
+        {{ partial "lang-switch.html" . }}
+      </div>
       {{ partial "nav.html" . }}
-      {{ partial "lang-switch.html" . }}
     </div>
   </header>
   <main id="content" tabindex="-1">

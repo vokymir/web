@@ -12,7 +12,7 @@
         {{- $target = .Home -}}
       {{- end -}}
       <li>
-        <a href="{{ $target.RelPermalink }}" lang="{{ $lang.Lang }}" hreflang="{{ $lang.Lang }}"{{ if eq $lang.Lang $current.Language.Lang }} aria-current="true"{{ end }}>{{ $lang.Label }}</a>
+        <a href="{{ $target.RelPermalink }}" lang="{{ $lang.Lang }}" hreflang="{{ $lang.Lang }}"{{ if eq $lang.Lang $current.Language.Lang }} aria-current="true"{{ end }}>{{ upper $lang.Lang }}</a>
       </li>
     {{- end -}}
   </ul>

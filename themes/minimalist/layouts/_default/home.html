@@ -5,12 +5,6 @@
     {{- $profile := .Resources.Get "profile.toml" -}}
     {{- $data := dict -}}
     {{- with $profile -}}{{- $data = . | transform.Unmarshal -}}{{- end -}}
-    {{- with $data.photo -}}
-      {{- $img := $.Resources.Get . -}}
-      {{- with $img -}}
-        <img src="{{ .RelPermalink }}" width="160" height="160" alt="{{ i18n "nav_about" }}: {{ site.Params.author.name }}">
-      {{- end -}}
-    {{- end -}}
     <div class="prose">
       {{ .Content }}
       <p class="meta">
@@ -18,7 +12,7 @@
         {{- if eq site.Language.Lang "cs" -}}{{- with site.Params.author.email_cs -}}{{- $email = . -}}{{- end -}}{{- end -}}
         {{- with $email -}}<a href="mailto:{{ . }}">{{ . }}</a>{{- end -}}
         {{- range $data.links -}}
-          · <a href="{{ .url }}">{{ .name }}</a>
+          <span class="meta-sep">-</span> <a href="{{ .url }}">{{ .name }}</a>
         {{- end -}}
       </p>
     </div>

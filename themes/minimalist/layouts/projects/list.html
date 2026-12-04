@@ -14,7 +14,7 @@
           </p>
           <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
           {{- with .Summary -}}<p>{{ . | plainify | truncate 220 }}</p>{{- end -}}
-          <p class="meta">{{ i18n "difficulty" }}: {{ $r.difficulty }}/5 · {{ i18n "pride" }}: {{ $r.pride }}/5{{ with $r.languages }} · {{ delimit . ", " }}{{ end }}</p>
+          <p class="meta">{{ i18n "difficulty" }}: {{ $r.difficulty }}/5 - {{ i18n "pride" }}: {{ $r.pride }}/5{{ with $r.languages }} - {{ delimit . ", " }}{{ end }}</p>
         </article>
       </li>
     {{- else -}}
