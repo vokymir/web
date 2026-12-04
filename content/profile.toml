@@ -1,4 +1,7 @@
 photo = ""
 [[links]]
 name = "GitHub"
-url = "https://github.com/jakubvokoun"
+url = "https://github.com/vokymir"
+[[links]]
+name= "..."
+url = "https://vokymir.github.io/proc-odesel/"

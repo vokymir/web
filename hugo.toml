@@ -7,7 +7,7 @@ timeZone = 'Europe/Prague'
 enableGitInfo = true
 
 [params]
-  description = "Jakub Vokoun's personal website"
+  description = "a person"
   goatcounter = "https://jakubvokoun.goatcounter.com/count"
   latestSections = ["blog", "projects"]
   latestCount = 5
@@ -28,7 +28,7 @@ enableGitInfo = true
     title = "Jakub Vokoun"
     [languages.en.params]
       locale = "en-US"
-      description = "Personal website of Jakub Vokoun"
+      description = "Jakub Vokoun (a person)"
 
   [languages.cs]
     label = "Čeština"
@@ -36,7 +36,7 @@ enableGitInfo = true
     title = "Jakub Vokoun"
     [languages.cs.params]
       locale = "cs-CZ"
-      description = "Osobní web Jakuba Vokouna"
+      description = "Jakub Vokoun (člověk)"
 
 [markup]
   [markup.goldmark]

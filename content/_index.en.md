@@ -6,6 +6,5 @@ date = 2026-01-01
 publishResources = false
 +++
 
-I build software and tinker with technology. This site is a work in progress.
-
-More details, projects, and notes will appear here.
+I am a student at FAS on UWB in Pilsen. One night I could't fall asleep so I
+purchased a domain. Just to try what happens.

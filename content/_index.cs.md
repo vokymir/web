@@ -6,6 +6,5 @@ date = 2026-01-01
 publishResources = false
 +++
 
-Stavím software a zajímám se o technologie. Tento web je ve výstavbě.
-
-Postupně tu přibudou další informace, projekty a poznámky.
+Jsem student FAV na ZČU v Plzni. Jeden večer jsem nemohl usnout, tak jsem si
+koupil doménu abych vyzkoušel, co se stane.
