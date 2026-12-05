@@ -27,6 +27,12 @@ enableGitInfo = true
     [languages.cs.params]
       description = "Jakub Vokoun (člověk)"
 
+  [languages.es]
+    label = "Espaňol"
+    weight = 3
+    [languages.es.params]
+      description = "Jakub Vokoun (hombre)"
+
 [taxonomies]
 
 [module]
