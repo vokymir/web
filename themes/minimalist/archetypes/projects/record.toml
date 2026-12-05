@@ -1,4 +1,4 @@
-start_date = {{ .Date.Format "2006-01-02" }}
+# start_date = YYYY-MM-DD
 # end_date = {{ .Date.Format "2006-01-02" }}
 pride = 3
 difficulty = 3
