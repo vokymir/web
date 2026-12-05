@@ -1,4 +1,4 @@
 +++
 title = "Occupations"
-description = "Education, work, and other activities."
+description = "What I have done, where I were."
 +++

@@ -1,4 +1,4 @@
 +++
 title = "Organizace"
-description = "Organizace spojené s mými aktivitami."
+description = "Kde jsem strávil nějaký ten čas."
 +++

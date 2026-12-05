@@ -1,0 +1,6 @@
+kind = "student"
+organization_ref = "/orgs/fav"
+start_date = 2023-09-17
+end_date = 2026-06-09
+color = "#c70063"
+symbol = "■"

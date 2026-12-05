@@ -1,4 +1,4 @@
 +++
 title = "Organizations"
-description = "Organizations connected to my activities."
+description = "Where I spent my time."
 +++

@@ -1,4 +1,4 @@
 +++
 title = "Aktivity"
-description = "Studium, práce a další aktivity."
+description = "Co mě zaměstnávalo, někdy dokonce placeně."
 +++
