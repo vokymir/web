@@ -1,3 +1,9 @@
 # Pinned WASM app releases.
 # Each entry: slug, repo, tag, asset, sha256.
-# apps = []
+
+[[apps]]
+slug = "azimuth"
+repo = "vokymir/azimuth"
+tag = "v1.0.2"
+asset = "azimuth-web.zip"
+sha256 = "25edb593ae8781f7544b28a745091e318728fcfa6511fc978ccbcd380438e0a9"
