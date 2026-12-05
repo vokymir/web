@@ -1,0 +1,33 @@
+start_date = 2026-01-17
+end_date = 2026-05-25
+pride = 4
+difficulty = 4
+kind = "math/programming"
+languages = ["c++"]
+occupation_refs = ["/occupations/bc"]
+# place = ""
+color = "#00c700"
+# apps = []
+ai = "assisted" # none | assisted | heavy
+
+[[links]]
+name = "Source code"
+url = "https://github.com/vokymir/kiv-bpr/"
+[[links]]
+name = "Download executable"
+url = "https://github.com/vokymir/kiv-bpr/releases/latest"
+[[links]]
+name = "Thesis"
+url = "https://github.com/vokymir/kiv-bpr/blob/master/doc/doc.pdf"
+[[links]]
+name = "Presentation (CS)"
+url = "https://github.com/vokymir/kiv-bpr/blob/2bd89357cb59e15154c99976f9810716cf3a6b21/doc/svk/prezentace.pdf"
+[[links]]
+name = "SVKB FAV 2026 - abstract"
+url = "https://svk.fav.zcu.cz/download/proceedings_svkb_2026.pdf"
+[[links]]
+name = "SVKB FAV 2026 - awards"
+url = "https://web.archive.org/web/20261008113929/https://svk.fav.zcu.cz/index.php?language=en&amp;page=results"
+[[links]]
+name = "ZF award post"
+url = "https://www.facebook.com/photo/?fbid=1640620698064353&amp;set=pb.100063493166321.-2207520000&amp;locale=cs_CZ"
