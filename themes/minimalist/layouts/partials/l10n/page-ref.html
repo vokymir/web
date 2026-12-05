@@ -1,0 +1,4 @@
+{{- /* Page for a logical content path: current language, else default language. */ -}}
+{{- $p := site.GetPage . -}}
+{{- if not $p -}}{{- $p = hugo.Sites.Default.GetPage . -}}{{- end -}}
+{{- return $p -}}

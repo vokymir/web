@@ -1,28 +1,29 @@
 {{ define "main" }}
 <section>
-	<h1>{{ .Title }}</h1>
-	{{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+	<h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
+	{{ partial "prose.html" . }}
 	{{- $items := partial "highlights-data.html" . -}}
 	{{- $visible := where $items "draft" "ne" true -}}
 	<ul class="card-list">
 		{{- range $visible -}}
+		{{- $page := .page -}}
 		{{- $active := not .active_until -}}
+		{{- $link := (partial "l10n/resolve.html" (dict "page" $page "key" "link")).value -}}
 		<li class="card{{ if not $active }} ghost{{ end }}">
 			<article>
 				<p class="meta">
-					<span class="pill">{{ .kind }}</span>
+					<span class="pill">{{ partial "l10n.html" (dict "page" $page "key" "kind") }}</span>
 					{{- if $active }} <span>{{ i18n "current" }}</span>{{ else }} <span>{{ i18n "former" }}</span>{{ end -}}
 				</p>
 				<h2>
-					{{- $name := .name -}}
-					{{- with .url -}}<a href="{{ . }}">{{ $name }}</a>{{- else -}}{{ $name }}{{- end -}}
+					{{- with $link -}}<a href="{{ . }}">{{ partial "l10n.html" (dict "page" $page "key" "title") }}</a>{{- else -}}{{ partial "l10n.html" (dict "page" $page "key" "title") }}{{- end -}}
 				</h2>
 				<p class="meta">
 					<time datetime="{{ .active_from }}">{{ .active_from }}</time>
 					–
 					{{- with .active_until }} <time datetime="{{ . }}">{{ . }}</time>{{ else }} {{ i18n "present" }}{{ end -}}
 				</p>
-				{{- with .description }}<div class="prose">{{ . }}</div>{{ end -}}
+				{{ partial "prose.html" $page }}
 			</article>
 		</li>
 		{{- else -}}

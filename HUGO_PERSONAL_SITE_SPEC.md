@@ -48,6 +48,15 @@ Use stable, readable names. Prefer explicit code over clever template abstractio
 - Set the site's timezone to `Europe/Prague`.
 - Use Hugo's filename-based translations, normally `index.en.md` and `index.cs.md` in the same page bundle.
 - A language-neutral resource such as `record.toml` is shared by all translations in that bundle; do not duplicate it per language.
+- A value that is identical in every translation lives once, in the bundle's `record.toml` (this includes a proper-noun `title` and a `link`). Front matter keeps only values that differ per language, plus keys Hugo reads itself (`date`, `lastmod`, `draft`). A `slug` identical in all languages is dropped and the folder is named after it. `scripts/validate_source.py` fails the build on such repetition.
+
+### Localized values and English fallback
+
+Every displayed value is assumed to be language-dependent. A value in `record.toml`, a data file or `hugo.toml` is either a plain value (the same in all languages) or a table keyed by language (`kind = { en = "...", cs = "..." }`); the table must include the default language. Layouts never read such values directly: they call the theme partial `l10n.html` (`dict "page" . "key" "title"`, or `dict "value" $x "source" "..." "key" "..."`), with `l10n/resolve.html` for attribute contexts and `l10n/pages.html` / `l10n/page-ref.html` for listings and references.
+
+Lookup order: the bundle's `record.toml`, then the page's own language, then the default-language translation. When English stands in, the text is rendered with a dotted underline (`.l10n-fallback`), is keyboard-focusable, and shows a tooltip on hover and focus saying that no translation was provided. A page that has no translation at all is listed through its default-language page, marked the same way.
+
+Each build ends with `scripts/report_translations.py`, which writes `missing-translations.md` listing, per language, every fallback found in the rendered output, every content file without a counterpart, and every UI string missing from the theme's `i18n/`.
 - English and Czech slugs may differ. Set `slug` in each language's TOML front matter when needed. Use `translationKey` only if the translated pages cannot be paired by their logical path.
 - Do not automatically redirect based on browser language. Provide an explicit, accessible language switcher linking to the corresponding translation when one exists. If it does not exist, provide a clear fallback to the other language.
 - Every rendered page must have the correct `<html lang="...">`, canonical URL, and applicable `hreflang` links.
@@ -161,7 +170,7 @@ The exact file extension for validation/download scripts is an implementation ch
 
 ### Theme/content separation
 
-The theme owns generic presentation and reusable behavior: layouts, partials, CSS, JS, i18n strings, archetypes, generic shortcodes, and generic render hooks. It must not contain personal biography, projects, organizations, occupations, tools, or site-specific records.
+The theme owns generic presentation and reusable behavior: layouts, partials, CSS, JS, i18n strings, archetypes (bundle-style, one per content type), generic shortcodes, generic render hooks, and the configuration that depends on them: Markdown/math/highlight settings, outputs, the build-option cascade, and default `params`. The site's `hugo.toml` holds only site-specific values, languages, and module mounts; the site has no `archetypes/` of its own, because a site-level `default.md` would override the theme's per-type archetypes. It must not contain personal biography, projects, organizations, occupations, tools, or site-specific records.
 
 The site repository owns its content, TOML record schemas, WASM manifest, validation rules for this particular content model, build scripts, and deployment workflow. The theme should be reusable with another site's content, while a starter/example site can document the expected schema.
 
@@ -178,7 +187,7 @@ The site repository owns its content, TOML record schemas, WASM manifest, valida
 - Use directory/content paths as stable entity identifiers; do not repeat an `id` field that duplicates the directory name.
 - Prefer TOML date literals (`YYYY-MM-DD`) for dates, not quoted strings.
 - Optional TOML fields should be omitted rather than represented as `null` (TOML has no native null value).
-- Set `[build] publishResources = false` on page bundles containing internal metadata resources. A resource is still published when a template explicitly publishes it (for example by using its `RelPermalink`); parsing `record.toml` alone should not publish it.
+- Never set `build` options in front matter. The theme's `hugo.toml` holds them once as `[[cascade]]` entries targeted by path and kind: `publishResources = false` for the homepage and the `orgs`, `occupations`, `projects` and `highlights` bundles, plus `render = "never"` and `list = "local"` for highlights. A resource is still published when a template explicitly publishes it (for example by using its `RelPermalink`); parsing `record.toml` alone should not publish it. A front-matter `build` key is allowed only as a true exception and needs a `# build-exception: <reason>` comment; the source validator enforces this.
 - Load a bundle's `record.toml` through the page's `.Resources.Get` and `transform.Unmarshal`. Fail the build if a required resource is missing or malformed.
 
 ### Homepage/profile
@@ -237,8 +246,6 @@ Recommended fields:
 ```toml
 start_date = 2024-01-01
 end_date = 2024-06-30                 # Omit for ongoing/incomplete project
-pride = 5                              # Integer 1..5
-difficulty = 4                         # Integer 1..5
 kind = "academic experiment"           # Optional, free-form, displayed very subtly
 languages = ["Rust", "JavaScript"]    # Optional list
 occupation_refs = [
@@ -257,7 +264,7 @@ links = [
 ]
 ```
 
-`pride` and `difficulty` must be integers from 1 to 5. `start_date` is required for public projects included in History; `end_date` is optional. `ai` is optional and, when present, must be one of `none`, `assisted`, or `heavy` (displayed as “No AI used”, “AI assisted”, “Heavy AI”). Validate optional URLs and require each custom link to have a nonempty `name` and valid `url`.
+`pride` and `difficulty` do not exist; the validator rejects them. `start_date` is required for public projects included in History; `end_date` is optional. `ai` is optional and, when present, must be one of `none`, `assisted`, or `heavy` (displayed as “No AI used”, “AI assisted”, “Heavy AI”). Validate optional URLs and require each custom link to have a nonempty `name` and valid `url`.
 
 A project's “where” should normally be derived from its linked occupations and their organizations. Use `place` only for an additional real-world location or context not represented by an organization. If there are no occupations and no place, display an appropriate neutral label such as “Independent / personal project.”
 
@@ -269,16 +276,7 @@ There is one **Highlights** page. It is for things worth highlighting/liking (so
 
 Use a page bundle per highlighted item under `content/highlights/<slug>/` (not one shared list file). Keep language-neutral facts in `record.toml`; keep localized title/link/description in `index.en.md` / `index.cs.md`. This gives full multilingual control (different links/descriptions per language).
 
-Highlight items should not render as standalone pages but must still be listed. Do not repeat build options in every item; set them once with `cascade` in the section `_index` front matter (applies to all descendant pages), and keep `[build] publishResources = false` on the section page:
-
-```toml
-[build]
-publishResources = false
-
-[[cascade]]
-build.render = "never"
-build.list = "local"
-```
+Highlight items should not render as standalone pages but must still be listed. Their build options come from the theme cascade (see General); nothing is repeated in the items or the section `_index` front matter.
 
 Example `record.toml`:
 
@@ -357,7 +355,7 @@ The History page is the most elaborate overview, but its complete content must b
 
 - Vertical time axis, oldest at the bottom and newest at the top.
 - Calculate the overall date range from **all relevant project and occupation dates**, not projects alone; this prevents long-running occupations from being clipped.
-- Projects appear as clearly labeled points or spans, with name, optional image, languages, difficulty, pride, and links to associated occupations.
+- Projects appear as clearly labeled points or spans, with name, optional image, languages, and links to associated occupations.
 - Occupations appear as vertical duration bars alongside the timeline.
 - Group occupation columns by organization. Multiple occupations under the same organization are visually grouped/adjacent, not presented as unrelated organizations.
 - Clicking/toggling an occupation reveals its information and organization link. Prefer native `<details>/<summary>` so core disclosure works without JS.
@@ -365,12 +363,12 @@ The History page is the most elaborate overview, but its complete content must b
 
 ### Mobile presentation
 
-Do not squeeze the desktop visualization onto a phone. Use a simple chronological list of projects, with appropriate color/gradient markers, dates, languages, difficulty/pride, and explicit occupation links. The occupation information must remain discoverable here as well.
+Do not squeeze the desktop visualization onto a phone. Use a simple chronological list of projects, with appropriate color/gradient markers, dates, languages, and explicit occupation links. The occupation information must remain discoverable here as well.
 
 ### Filters and progressive enhancement
 
 - Generate all project and occupation content in HTML at build time.
-- Optional vanilla JS filters: date/year, organization, occupation, programming language, difficulty, and pride.
+- Optional vanilla JS filters: date/year, organization, occupation, and programming language.
 - Without JS, show the complete unfiltered history and hide or disable filter controls. Do not render nonfunctional controls.
 - Do not require JS for layout, timeline content, disclosures, or navigation.
 

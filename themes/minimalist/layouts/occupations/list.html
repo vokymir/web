@@ -1,26 +1,26 @@
 {{ define "main" }}
 <section>
-  <h1>{{ .Title }}</h1>
-  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+  <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
+  {{ partial "prose.html" . }}
   <ul class="card-list">
-    {{- range .RegularPages.ByDate.Reverse -}}
+    {{- range sort (partial "l10n/pages.html" (dict "section" "occupations")) "Title" -}}
       {{- $r := partial "records/occupation.html" . -}}
       {{- $color := default site.Params.neutralOccupationColor $r.color -}}
       {{- if not $r.color -}}
         {{- with $r.organization_ref -}}
-          {{- $org := site.GetPage . -}}
+          {{- $org := partial "l10n/page-ref.html" . -}}
           {{- if $org -}}{{- $og := partial "records/org.html" $org -}}{{- with $og.color -}}{{- $color = . -}}{{- end -}}{{- end -}}
         {{- end -}}
       {{- end -}}
       <li class="card entity-color" style="--entity-color: {{ $color | safeCSS }};">
         <article>
-          <p class="meta">{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}<span class="pill">{{ $r.kind }}</span></p>
-          <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
+          <p class="meta">{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
           <p class="meta">
             <time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>
             {{- with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "present" }}{{ end -}}
           </p>
-          {{- with .Summary -}}<p>{{ . | plainify | truncate 220 }}</p>{{- end -}}
+          {{ partial "summary.html" (dict "page" . "truncate" 220) }}
         </article>
       </li>
     {{- else -}}

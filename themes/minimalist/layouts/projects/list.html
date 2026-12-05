@@ -1,20 +1,20 @@
 {{ define "main" }}
 <section>
-  <h1>{{ .Title }}</h1>
-  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+  <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
+  {{ partial "prose.html" . }}
   <ul class="card-list">
-    {{- range .RegularPages.ByDate.Reverse -}}
+    {{- range sort (partial "l10n/pages.html" (dict "section" "projects")) "Date" "desc" -}}
       {{- $r := partial "records/project.html" . -}}
       {{- $color := default site.Params.neutralProjectColor $r.color -}}
       <li class="card entity-color" style="--entity-color: {{ $color | safeCSS }};">
         <article>
           <p class="meta">
-            {{- with $r.kind }}<span class="pill">{{ . }}</span> {{ end -}}
+            {{- if $r.kind }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span> {{ end -}}
             <time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>{{ with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end }}
           </p>
-          <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-          {{- with .Summary -}}<p>{{ . | plainify | truncate 220 }}</p>{{- end -}}
-          <p class="meta">{{ i18n "difficulty" }}: {{ $r.difficulty }}/5 - {{ i18n "pride" }}: {{ $r.pride }}/5{{ with $r.languages }} - {{ delimit . ", " }}{{ end }}</p>
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
+          {{ partial "summary.html" (dict "page" . "truncate" 220) }}
+          {{- with $r.languages }}<p class="meta">{{ delimit . ", " }}</p>{{ end -}}
         </article>
       </li>
     {{- else -}}

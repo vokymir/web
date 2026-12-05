@@ -28,7 +28,7 @@
     const data = new FormData(form);
     let visibleProjects = 0;
     for (const item of items) {
-      const ok = ['year', 'organization', 'occupation', 'language', 'difficulty', 'pride'].every((k) => matches(item, k, norm(data.get(k))));
+      const ok = ['year', 'organization', 'occupation', 'language'].every((k) => matches(item, k, norm(data.get(k))));
       item.hidden = !ok;
       if (ok && item.dataset.kind === 'project') visibleProjects += 1;
     }

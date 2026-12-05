@@ -1,2 +1,4 @@
+title = "Neovim"
+link = "https://neovim.io/"
 kind = "editor"
 active_from = 2024-10-10

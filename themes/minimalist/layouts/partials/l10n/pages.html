@@ -1,0 +1,23 @@
+{{- /*
+  Regular pages of a section for the current language. A page that has no
+  translation is represented by its default-language page, so listings never
+  silently drop an entity. Local lists (build.list = "local") are included.
+  Input: dict "section" "projects"
+*/ -}}
+{{- $path := printf "/%s" .section -}}
+{{- $out := slice -}}
+{{- $seen := slice -}}
+{{- with site.GetPage $path -}}
+  {{- range .RegularPages -}}
+    {{- $out = $out | append . -}}
+    {{- $seen = $seen | append .Path -}}
+  {{- end -}}
+{{- end -}}
+{{- if ne site.Language.Lang hugo.Sites.Default.Language.Lang -}}
+  {{- with hugo.Sites.Default.GetPage $path -}}
+    {{- range .RegularPages -}}
+      {{- if not (in $seen .Path) -}}{{- $out = $out | append . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

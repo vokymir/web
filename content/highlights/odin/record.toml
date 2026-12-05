@@ -1,3 +1,5 @@
+title = "Odin"
+link = "https://odin-lang.org/"
 kind = "language" # free-form: software, hardware, service, editor, ...
 active_from = 2026-06-10
 # active_until = YYYY-MM-DD # omit while still in use

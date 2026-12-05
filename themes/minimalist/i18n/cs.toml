@@ -30,10 +30,6 @@ other = "probíhá"
 other = "používám nyní"
 [former]
 other = "dříve"
-[difficulty]
-other = "Náročnost"
-[pride]
-other = "Hrdost"
 [languages_label]
 other = "Jazyky"
 [kind]
@@ -66,10 +62,6 @@ other = "Organizace"
 other = "Aktivita"
 [filter_language]
 other = "Programovací jazyk"
-[filter_difficulty]
-other = "Náročnost"
-[filter_pride]
-other = "Hrdost"
 [clear_filters]
 other = "Zrušit filtry"
 [no_results]
@@ -82,17 +74,10 @@ other = "Stránka nenalezena"
 other = "Požadovaná stránka neexistuje."
 [go_home]
 other = "Přejít na úvodní stránku"
-[privacy]
-other = "Soukromí"
-[cv]
-other = "CV"
 [contact]
 other = "Kontakt"
 [present]
 other = "současnost"
-
-[rss]
-other = "RSS"
 
 [ai_usage]
 other = "Použití AI"
@@ -102,3 +87,6 @@ other = "Bez AI"
 other = "S pomocí AI"
 [ai_heavy]
 other = "Hodně AI"
+
+[l10n_fallback]
+other = "Překlad není k dispozici; zobrazen anglický text."

@@ -1,48 +1,39 @@
 [[items]]
 page = "/"
-section = ""
 [items.label]
 en = "About"
 cs = "O mně"
 
 [[items]]
 page = "/blog"
-section = "blog"
-[items.label]
-en = "Blog"
-cs = "Blog"
+label = "Blog"
 
 [[items]]
 page = "/projects"
-section = "projects"
 [items.label]
 en = "Projects"
 cs = "Projekty"
 
 [[items]]
 page = "/history"
-section = "history"
 [items.label]
 en = "History"
 cs = "Historie"
 
 [[items]]
 page = "/highlights"
-section = "highlights"
 [items.label]
 en = "Highlights"
 cs = "Cool věci"
 
 [[items]]
 page = "/now"
-section = "now"
 [items.label]
 en = "Now"
 cs = "Teď"
 
 [[items]]
 page = "/search"
-section = "search"
 [items.label]
 en = "Search"
 cs = "Hledání"

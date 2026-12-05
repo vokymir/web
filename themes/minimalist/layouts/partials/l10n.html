@@ -1,0 +1,22 @@
+{{- /*
+  Render a language-dependent value. Use anywhere:
+    {{ partial "l10n.html" (dict "page" . "key" "title") }}
+    {{ partial "l10n.html" (dict "value" $item.label "source" "data/nav.toml" "key" "label") }}
+  Options: plain (strip HTML), truncate (n characters), block (use <div>).
+  When English stands in, the text is dotted-underlined, announces the missing
+  translation on hover/focus, and carries data-l10n-* attributes that
+  scripts/report_translations.py collects after the build.
+*/ -}}
+{{- $r := partial "l10n/resolve.html" . -}}
+{{- $v := $r.value -}}
+{{- if .plain -}}{{- $v = $v | plainify -}}{{- end -}}
+{{- with .truncate -}}{{- $v = $v | plainify | truncate . -}}{{- end -}}
+{{- if and $r.fallback (ne (strings.TrimSpace (string $v)) "") -}}
+  {{- if .block -}}
+<div class="l10n-fallback" lang="{{ $r.default }}" tabindex="0" data-tooltip="{{ i18n "l10n_fallback" }}" aria-description="{{ i18n "l10n_fallback" }}" data-l10n-lang="{{ $r.lang }}" data-l10n-source="{{ $r.source }}" data-l10n-key="{{ $r.key }}">{{ $v }}</div>
+  {{- else -}}
+<span class="l10n-fallback" lang="{{ $r.default }}" tabindex="0" data-tooltip="{{ i18n "l10n_fallback" }}" aria-description="{{ i18n "l10n_fallback" }}" data-l10n-lang="{{ $r.lang }}" data-l10n-source="{{ $r.source }}" data-l10n-key="{{ $r.key }}">{{ $v }}</span>
+  {{- end -}}
+{{- else -}}
+  {{- $v -}}
+{{- end -}}

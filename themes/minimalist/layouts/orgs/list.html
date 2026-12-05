@@ -1,16 +1,16 @@
 {{ define "main" }}
 <section>
-  <h1>{{ .Title }}</h1>
-  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+  <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
+  {{ partial "prose.html" . }}
   <ul class="card-list">
-    {{- range .RegularPages.ByTitle -}}
+    {{- range sort (partial "l10n/pages.html" (dict "section" "orgs")) "Title" -}}
       {{- $r := partial "records/org.html" . -}}
       <li class="card entity-color" style="--entity-color: {{ (default site.Params.neutralOccupationColor $r.color) | safeCSS }};">
         <article>
-          <p class="meta">{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}<span class="pill">{{ $r.kind }}</span></p>
-          <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-          {{- with .Summary -}}<p>{{ . | plainify | truncate 220 }}</p>{{- end -}}
-          {{- with $r.website }}<p><a href="{{ . }}">{{ i18n "website" }}</a></p>{{ end -}}
+          <p class="meta">{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
+          {{ partial "summary.html" (dict "page" . "truncate" 220) }}
+          {{- with (partial "l10n/resolve.html" (dict "page" . "key" "website")).value }}<p><a href="{{ . }}">{{ i18n "website" }}</a></p>{{ end -}}
         </article>
       </li>
     {{- else -}}

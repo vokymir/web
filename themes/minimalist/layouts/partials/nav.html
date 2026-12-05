@@ -4,9 +4,9 @@
     {{- range hugo.Data.nav.items -}}
       {{- $item := . -}}
       {{- $ref := $item.page -}}
-      {{- $section := default "" $item.section -}}
+      {{- if not $item.label -}}{{- errorf "data/nav.toml: item %q has no label" $ref -}}{{- end -}}
+      {{- $section := strings.TrimPrefix "/" $ref -}}
       {{- $page := cond (eq $ref "/") site.Home (site.GetPage $ref) -}}
-      {{- $label := index $item.label site.Language.Lang | default (index $item.label "en") | default $ref -}}
       {{- with $page -}}
         {{- $active := false -}}
         {{- if .IsHome -}}
@@ -16,7 +16,7 @@
         {{- else if and (ne $section "") (eq $current.Section $section) -}}
           {{- $active = true -}}
         {{- end -}}
-        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ $label }}</a></li>
+        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ partial "l10n.html" (dict "value" $item.label "source" "data/nav.toml" "key" (printf "label of %s" $ref)) }}</a></li>
       {{- end -}}
     {{- end -}}
   </ul>

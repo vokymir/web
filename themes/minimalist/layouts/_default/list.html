@@ -1,14 +1,14 @@
 {{ define "main" }}
 <section>
-  <h1>{{ .Title }}</h1>
-  {{- with .Content }}<div class="prose">{{ . }}</div>{{ end -}}
+  <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
+  {{ partial "prose.html" . }}
   <ul class="card-list">
     {{- range .Pages.ByDate.Reverse -}}
       <li class="card">
         <article>
           {{- if not .Date.IsZero -}}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>{{- end -}}
-          <h2><a href="{{ .RelPermalink }}">{{ .LinkTitle }}</a></h2>
-          {{- with .Summary -}}<p>{{ . | plainify | truncate 180 }}</p>{{- end -}}
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
+          {{ partial "summary.html" (dict "page" . "truncate" 180) }}
         </article>
       </li>
     {{- else -}}

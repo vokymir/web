@@ -30,10 +30,6 @@ other = "ongoing"
 other = "currently used"
 [former]
 other = "formerly used"
-[difficulty]
-other = "Difficulty"
-[pride]
-other = "Pride"
 [languages_label]
 other = "Languages"
 [kind]
@@ -66,10 +62,6 @@ other = "Organization"
 other = "Occupation"
 [filter_language]
 other = "Programming language"
-[filter_difficulty]
-other = "Difficulty"
-[filter_pride]
-other = "Pride"
 [clear_filters]
 other = "Clear filters"
 [no_results]
@@ -82,17 +74,10 @@ other = "Page not found"
 other = "The page you requested does not exist."
 [go_home]
 other = "Go to the home page"
-[privacy]
-other = "Privacy"
-[cv]
-other = "CV"
 [contact]
 other = "Contact"
 [present]
 other = "present"
-
-[rss]
-other = "RSS"
 
 [ai_usage]
 other = "AI usage"
@@ -102,3 +87,6 @@ other = "No AI used"
 other = "AI assisted"
 [ai_heavy]
 other = "Heavy AI"
+
+[l10n_fallback]
+other = "No translation provided; showing the English text."

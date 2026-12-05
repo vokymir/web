@@ -1,3 +1,5 @@
+title = "Hugo"
+link = "https://gohugo.io/"
 kind = "software"
 active_from = 2025-09-01
 draft = true

@@ -1,23 +1,12 @@
-{{- $page := . -}}
+{{- /* Highlight entries (language-neutral facts), ordered by bundle name. */ -}}
 {{- $items := slice -}}
-{{- range sort $page.RegularPages "File.ContentBaseName" -}}
-  {{- $p := . -}}
-  {{- $r := dict -}}
-  {{- $res := $p.Resources.GetMatch "record.toml" -}}
-  {{- if $res -}}
-    {{- $result := try ($res | transform.Unmarshal) -}}
-    {{- if $result.Err -}}{{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}{{- end -}}
-    {{- $r = $result.Value -}}
-  {{- end -}}
+{{- range sort (partial "l10n/pages.html" (dict "section" "highlights")) "File.ContentBaseName" -}}
+  {{- $r := partial "records/highlight.html" . -}}
   {{- $items = $items | append (dict
-    "name" $p.LinkTitle
-    "url" ($p.Params.link | default $p.Params.url)
-    "kind" (default "" $r.kind)
+    "page" .
     "active_from" $r.active_from
     "active_until" $r.active_until
-    "description" $p.Content
     "draft" (default false $r.draft)
-    "page" $p
   ) -}}
 {{- end -}}
 {{- return $items -}}

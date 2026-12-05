@@ -7,5 +7,6 @@ python3 scripts/fetch_wasm.py
 python3 scripts/validate_routes.py
 hugo --printPathWarnings --panicOnWarning --cleanDestinationDir "$@"
 python3 scripts/validate_output.py
+python3 scripts/report_translations.py
 ./scripts/build_pagefind.sh
 python3 scripts/validate_output.py

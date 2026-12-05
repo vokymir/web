@@ -1,3 +1,54 @@
-name = "minimalist"
-license = "MIT"
-min_version = "0.146.0"
+[module.hugoVersion]
+  min = "0.146.0"
+
+[params]
+  latestSections = ["blog", "projects"]
+  latestCount = 5
+  neutralProjectColor = "#888888"
+  neutralOccupationColor = "#888888"
+  decorativePalette = ["#526b8a", "#917aa9", "#6a8f6b", "#b07a5a", "#7a8ea8"]
+
+[markup]
+  [markup.goldmark]
+    [markup.goldmark.renderer]
+      unsafe = false
+    [markup.goldmark.extensions]
+      [markup.goldmark.extensions.passthrough]
+        enable = true
+        [markup.goldmark.extensions.passthrough.delimiters]
+          block = [["\\[", "\\]"], ["$$", "$$"]]
+          inline = [["\\(", "\\)"]]
+  [markup.highlight]
+    noClasses = false
+    codeFences = true
+    guessSyntax = false
+
+[outputs]
+  home = ["HTML", "RSS"]
+  section = ["HTML", "RSS"]
+  taxonomy = ["HTML"]
+  term = ["HTML"]
+
+# Build options are never set per page. Entity bundles keep internal metadata
+# resources (record.toml, profile.toml) unpublished; highlights are only listed.
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    kind = "home"
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    kind = "page"
+    path = "{/orgs/**,/occupations/**,/projects/**}"
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+    render = "never"
+    list = "local"
+  [cascade.target]
+    kind = "page"
+    path = "/highlights/**"

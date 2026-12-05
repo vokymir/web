@@ -1,8 +1,6 @@
 [[links]]
 url = "/downloads/cv.pdf"
-[links.label]
-en = "CV"
-cs = "CV"
+label = "CV"
 
 [[links]]
 page = "/privacy"
@@ -12,9 +10,7 @@ cs = "Soukromí"
 
 [[links]]
 rss = true
-[links.label]
-en = "RSS"
-cs = "RSS"
+label = "RSS"
 
 [[note]]
 url = "https://gohugo.io/"

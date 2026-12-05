@@ -1,0 +1,77 @@
+{{- /*
+  Resolve one language-dependent value. Returns a dict:
+    value, fallback (true when English stands in), source, key, lang, default.
+
+  Inputs (pick one mode):
+    page + key   bundle record.toml first, then the page's own front matter or
+                 body, then the default-language translation of the page.
+    param        a top-level site param, then the default site's param.
+    value        any value from a data file; a plain value is language-neutral,
+                 a table keyed by language is looked up, then default language.
+  Optional: source, key (labels used by the missing-translation report).
+*/ -}}
+{{- $lang := site.Language.Lang -}}
+{{- $default := hugo.Sites.Default.Language.Lang -}}
+{{- $page := .page -}}
+{{- $key := .key -}}
+{{- $source := .source -}}
+{{- $raw := .value -}}
+{{- $fromValue := false -}}
+{{- $value := "" -}}
+{{- $fallback := false -}}
+
+{{- if $page -}}
+  {{- $source = $page.Path -}}
+  {{- $rec := dict -}}
+  {{- with $page.Resources.GetMatch "record.toml" -}}{{- $rec = . | transform.Unmarshal -}}{{- end -}}
+  {{- if isset $rec $key -}}
+    {{- $source = printf "%s/record.toml" $page.Path -}}
+    {{- $raw = index $rec $key -}}
+    {{- $fromValue = true -}}
+  {{- else -}}
+    {{- $own := partial "l10n/get.html" (dict "page" $page "key" $key) -}}
+    {{- if ne (strings.TrimSpace (string $own)) "" -}}
+      {{- $value = $own -}}
+      {{- if ne $page.Lang $lang -}}{{- $fallback = true -}}{{- end -}}
+    {{- else if ne $page.Lang $default -}}
+      {{- range $page.AllTranslations -}}
+        {{- if eq .Lang $default -}}
+          {{- $en := partial "l10n/get.html" (dict "page" . "key" $key) -}}
+          {{- if ne (strings.TrimSpace (string $en)) "" -}}
+            {{- $value = $en -}}
+            {{- $fallback = true -}}
+          {{- end -}}
+        {{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- end -}}
+{{- else if .param -}}
+  {{- $key = .param -}}
+  {{- $source = "hugo.toml" -}}
+  {{- $raw = index site.Params (lower .param) -}}
+  {{- if and (not $raw) (ne $lang $default) -}}
+    {{- $raw = index hugo.Sites.Default.Params (lower .param) -}}
+    {{- if $raw -}}{{- $fallback = true -}}{{- end -}}
+  {{- end -}}
+  {{- $fromValue = true -}}
+{{- else -}}
+  {{- $fromValue = true -}}
+{{- end -}}
+
+{{- if $fromValue -}}
+  {{- if reflect.IsMap $raw -}}
+    {{- $own := index $raw $lang -}}
+    {{- if $own -}}
+      {{- $value = $own -}}
+    {{- else -}}
+      {{- with index $raw $default -}}
+        {{- $value = . -}}
+        {{- if ne $lang $default -}}{{- $fallback = true -}}{{- end -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if $raw -}}
+    {{- $value = $raw -}}
+  {{- end -}}
+{{- end -}}
+
+{{- return (dict "value" $value "fallback" $fallback "source" $source "key" $key "lang" $lang "default" $default) -}}

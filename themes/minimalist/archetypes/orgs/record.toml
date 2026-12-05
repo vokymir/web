@@ -1,4 +1,4 @@
-kind = "organization"
+kind = "organization" # free-form: university, company, nonprofit, ...
 # website = "https://example.com/"
 # color = "#526b8a"
 # symbol = "◆"

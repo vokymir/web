@@ -1,9 +1,7 @@
-{{- $org := .org -}}
-{{- $lang := .lang -}}
-{{- $orgPath := printf "/orgs/%s" $org.File.ContentBaseName -}}
+{{- /* Occupations of one organization, derived from occupation records. Input: dict "org" P */ -}}
+{{- $orgPath := printf "/orgs/%s" .org.File.ContentBaseName -}}
 {{- $out := slice -}}
-{{- range where site.RegularPages "Section" "occupations" -}}
-  {{- if ne .Lang $lang }}{{ continue }}{{ end -}}
+{{- range partial "l10n/pages.html" (dict "section" "occupations") -}}
   {{- $r := partial "records/occupation.html" . -}}
   {{- if eq (default "" $r.organization_ref) $orgPath -}}
     {{- $out = $out | append . -}}

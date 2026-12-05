@@ -1,6 +1,4 @@
 start_date = 2026-01-01
-pride = 3
-difficulty = 2
 kind = "personal project"
 languages = ["TOML", "HTML", "CSS"]
 occupation_refs = []

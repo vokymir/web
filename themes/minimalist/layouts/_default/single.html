@@ -1,7 +1,7 @@
 {{ define "main" }}
 <article class="page">
   <header>
-    <h1>{{ .Title }}</h1>
+    <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
     {{- if and (not .Date.IsZero) (ne .Section "now") (ne .Section "") -}}
       <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
     {{- end -}}
@@ -9,8 +9,6 @@
       {{- with .Lastmod -}}<p class="meta">{{ i18n "last_updated" }}: <time datetime="{{ .Format "2006-01-02" }}">{{ .Format "2006-01-02" }}</time></p>{{- end -}}
     {{- end -}}
   </header>
-  <div class="prose">
-    {{ .Content }}
-  </div>
+  {{ partial "prose.html" . }}
 </article>
 {{ end }}

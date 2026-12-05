@@ -1,0 +1,16 @@
+{{- /* Raw page-level value for one key, in the page's own language. */ -}}
+{{- $p := .page -}}
+{{- $k := .key -}}
+{{- $v := "" -}}
+{{- if eq $k "title" -}}
+  {{- $v = $p.Title -}}
+{{- else if eq $k "summary" -}}
+  {{- $v = $p.Summary -}}
+{{- else if eq $k "description" -}}
+  {{- $v = $p.Description -}}
+{{- else if eq $k "content" -}}
+  {{- $v = $p.Content -}}
+{{- else -}}
+  {{- $v = or (index $p.Params (lower $k)) "" -}}
+{{- end -}}
+{{- return $v -}}

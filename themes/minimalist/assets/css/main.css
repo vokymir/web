@@ -467,3 +467,38 @@ summary {
     scroll-behavior: auto !important;
   }
 }
+
+/* Text shown in English because the current language has no translation. */
+.l10n-fallback {
+  position: relative;
+  border-bottom: 1px dotted currentColor;
+  cursor: help;
+}
+
+div.l10n-fallback {
+  border-bottom: 0;
+  text-decoration: underline dotted;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+}
+
+.l10n-fallback:hover::after,
+.l10n-fallback:focus::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 0;
+  top: 100%;
+  z-index: 10;
+  width: max-content;
+  max-width: 28ch;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line);
+  background: var(--bg);
+  color: var(--fg);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 400;
+  line-height: 1.4;
+  text-decoration: none;
+  white-space: normal;
+}

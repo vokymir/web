@@ -1,3 +1,5 @@
+title = "Linux"
+link = "https://www.linux.org/"
 kind = "OS" # free-form: software, hardware, service, editor, ...
 active_from = 2024-09-28
 # active_until = YYYY-MM-DD # omit while still in use

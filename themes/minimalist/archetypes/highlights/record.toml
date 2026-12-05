@@ -1,3 +1,5 @@
+title = "{{ replace .File.ContentBaseName "-" " " | title }}" # same in every language; use { en = "...", cs = "..." } otherwise
+# link = "https://example.com/"
 kind = "" # free-form: software, hardware, service, editor, ...
 # active_from = YYYY-MM-DD
 # active_until = YYYY-MM-DD # omit while still in use

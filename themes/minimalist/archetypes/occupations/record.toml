@@ -1,0 +1,6 @@
+kind = "employment" # free-form: education, employment, internship, ...
+# organization_ref = "/orgs/example-org"
+start_date = {{ dateFormat "2006-01-02" .Date }}
+# end_date = YYYY-MM-DD # omit while ongoing
+# color = "#917aa9"
+# symbol = "■"

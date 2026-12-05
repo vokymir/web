@@ -29,6 +29,37 @@ def is_url(value: str) -> bool:
     return bool(re.match(r'^https?://', value))
 
 
+def languages():
+    cfg = load_toml(ROOT / 'hugo.toml') or {}
+    return list(cfg.get('languages', {}).keys()), cfg.get('defaultContentLanguage', 'en')
+
+
+LANGS, DEFAULT_LANG = languages()
+
+
+def localized(path, field, value, check):
+    """A value is either neutral (plain) or a table keyed by language that includes the default."""
+    if isinstance(value, dict):
+        if DEFAULT_LANG not in value:
+            err(f"{path}: {field} table must include default language {DEFAULT_LANG!r}")
+        for lang, v in value.items():
+            if lang not in LANGS:
+                err(f"{path}: {field} has unknown language {lang!r}")
+            check(path, f"{field}.{lang}", v)
+    else:
+        check(path, field, value)
+
+
+def check_text(path, field, value):
+    if not isinstance(value, str) or not value.strip():
+        err(f"{path}: {field} must be non-empty string")
+
+
+def check_http(path, field, value):
+    if not isinstance(value, str) or not is_url(value):
+        err(f"{path}: {field} must be http(s) URL")
+
+
 def check_color(path, value, field):
     if not isinstance(value, str) or not re.match(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$', value):
         err(f"{path}: {field} must be hex color, got {value!r}")
@@ -42,11 +73,12 @@ def check_date(path, value, field):
 
 
 def check_record_org(path: Path, data: dict):
-    for field in ('kind',):
-        if not isinstance(data.get(field), str) or not data[field].strip():
-            err(f"{path}: missing/invalid {field}")
-    if 'website' in data and not (isinstance(data['website'], str) and is_url(data['website'])):
-        err(f"{path}: website must be http(s) URL")
+    if 'kind' not in data:
+        err(f"{path}: missing kind")
+    else:
+        localized(path, 'kind', data['kind'], check_text)
+    if 'website' in data:
+        localized(path, 'website', data['website'], check_http)
     if 'color' in data:
         check_color(path, data['color'], 'color')
     if 'symbol' in data and (not isinstance(data['symbol'], str) or not data['symbol'].strip()):
@@ -54,9 +86,10 @@ def check_record_org(path: Path, data: dict):
 
 
 def check_record_occupation(path: Path, data: dict):
-    for field in ('kind',):
-        if not isinstance(data.get(field), str) or not data[field].strip():
-            err(f"{path}: missing/invalid {field}")
+    if 'kind' not in data:
+        err(f"{path}: missing kind")
+    else:
+        localized(path, 'kind', data['kind'], check_text)
     if 'organization_ref' in data:
         ref = data['organization_ref']
         if not isinstance(ref, str) or not ref.startswith('/orgs/'):
@@ -81,8 +114,14 @@ def check_record_occupation(path: Path, data: dict):
 
 
 def check_record_highlight(path: Path, data: dict):
-    if not isinstance(data.get('kind'), str) or not data['kind'].strip():
-        err(f"{path}: missing/invalid kind")
+    if 'kind' not in data:
+        err(f"{path}: missing kind")
+    else:
+        localized(path, 'kind', data['kind'], check_text)
+    if 'title' in data:
+        localized(path, 'title', data['title'], check_text)
+    if 'link' in data:
+        localized(path, 'link', data['link'], check_http)
     if 'active_from' not in data:
         err(f"{path}: missing active_from")
     else:
@@ -94,6 +133,8 @@ def check_record_highlight(path: Path, data: dict):
                 err(f"{path}: active_until before active_from")
         except Exception:
             pass
+
+
 def check_record_project(path: Path, data: dict):
     if 'start_date' not in data:
         err(f"{path}: missing start_date")
@@ -107,15 +148,14 @@ def check_record_project(path: Path, data: dict):
         except Exception:
             pass
     for field in ('pride', 'difficulty'):
-        v = data.get(field)
-        if not isinstance(v, int) or v < 1 or v > 5:
-            err(f"{path}: {field} must be integer 1..5")
+        if field in data:
+            err(f"{path}: {field} was removed; delete it")
     if 'ai' in data:
         allowed = {'none', 'assisted', 'heavy'}
         if not isinstance(data['ai'], str) or data['ai'] not in allowed:
             err(f"{path}: ai must be one of {sorted(allowed)}")
-    if 'kind' in data and (not isinstance(data['kind'], str) or not data['kind'].strip()):
-        err(f"{path}: kind must be non-empty string")
+    if 'kind' in data:
+        localized(path, 'kind', data['kind'], check_text)
     if 'languages' in data:
         langs = data['languages']
         if not isinstance(langs, list) or not all(isinstance(x, str) and x.strip() for x in langs):
@@ -131,8 +171,8 @@ def check_record_project(path: Path, data: dict):
             if r in seen:
                 err(f"{path}: duplicate occupation ref {r!r}")
             seen.add(r)
-    if 'place' in data and (not isinstance(data['place'], str) or not data['place'].strip()):
-        err(f"{path}: place must be non-empty string")
+    if 'place' in data:
+        localized(path, 'place', data['place'], check_text)
     if 'color' in data:
         check_color(path, data['color'], 'color')
     apps = data.get('apps', [])
@@ -154,12 +194,52 @@ def check_record_project(path: Path, data: dict):
             if not isinstance(link, dict):
                 err(f"{path}: links[{i}] must be table")
                 continue
-            name = link.get('name')
-            url = link.get('url')
-            if not isinstance(name, str) or not name.strip():
-                err(f"{path}: links[{i}].name must be non-empty string")
-            if not isinstance(url, str) or not is_url(url):
-                err(f"{path}: links[{i}].url must be http(s) URL")
+            localized(path, f"links[{i}].name", link.get('name'), check_text)
+            localized(path, f"links[{i}].url", link.get('url'), check_http)
+
+
+def front_matter(md: Path):
+    text = md.read_text(encoding='utf-8')
+    m = re.match(r'\+\+\+\n(.*?)\+\+\+(?:\n|\Z)', text, re.S)
+    if not m:
+        err(f"{md}: missing TOML front matter (+++) ")
+        return None
+    try:
+        return tomllib.loads(m.group(1)), m.group(1)
+    except Exception as e:
+        err(f"{md}: invalid front matter: {e}")
+        return None
+
+
+# Keys Hugo itself reads from front matter; they may legitimately repeat per translation.
+HUGO_PER_FILE = {'date', 'lastmod', 'publishdate', 'expirydate', 'draft'}
+
+
+def check_front_matter():
+    bundles = {}
+    for md in sorted(ROOT.joinpath('content').rglob('*.md')):
+        parsed = front_matter(md)
+        if parsed is None:
+            continue
+        data, raw = parsed
+        if 'build' in data and 'build-exception' not in raw:
+            err(f"{md}: build options belong in the theme cascade; "
+                "keep one here only with a '# build-exception: <reason>' comment")
+        bundles.setdefault(md.parent, {})[md.name] = data
+
+    for folder, files in bundles.items():
+        if len(files) < 2:
+            continue
+        slugs = {d['slug'] for d in files.values() if 'slug' in d}
+        if len(slugs) == 1 and all('slug' in d for d in files.values()):
+            err(f"{folder}: identical slug in every translation; name the folder after it and drop slug")
+        if not (folder / 'record.toml').exists():
+            continue
+        keys = set.intersection(*(set(d) for d in files.values())) - HUGO_PER_FILE - {'slug'}
+        for key in sorted(keys):
+            values = [repr(d[key]) for d in files.values()]
+            if len(set(values)) == 1:
+                err(f"{folder}: {key!r} is identical in every translation; move it to record.toml")
 
 
 def main():
@@ -251,11 +331,7 @@ def main():
             if not list(child.glob('index.*.md')):
                 err(f"{child}: missing index.<lang>.md")
 
-    # Basic front matter presence check for content markdown
-    for md in ROOT.joinpath('content').rglob('*.md'):
-        text = md.read_text(encoding='utf-8')
-        if not text.startswith('+++\n'):
-            err(f"{md}: missing TOML front matter (+++) ")
+    check_front_matter()
 
     if errors:
         print(f"Source validation failed ({len(errors)} errors):", file=sys.stderr)

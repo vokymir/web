@@ -1,0 +1,5 @@
+{{- /* Page body in a .prose wrapper; nothing when the body is empty. */ -}}
+{{- $r := partial "l10n/resolve.html" (dict "page" . "key" "content") -}}
+{{- if strings.TrimSpace (string $r.value) -}}
+<div class="prose">{{ partial "l10n.html" (dict "page" . "key" "content" "block" true) }}</div>
+{{- end -}}

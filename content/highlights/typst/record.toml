@@ -1,3 +1,5 @@
+title = "Typst"
+link = "https://typst.app/"
 kind = "docs" 
 active_from = 2025-10-11
 # active_until = YYYY-MM-DD # omit while still in use

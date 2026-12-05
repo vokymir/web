@@ -1,14 +1,14 @@
 # start_date = YYYY-MM-DD
-# end_date = {{ .Date.Format "2006-01-02" }}
-pride = 3
-difficulty = 3
-kind = ""
+# end_date = YYYY-MM-DD # omit while ongoing
+# kind = ""
 languages = []
 occupation_refs = []
 # place = ""
 # color = ""
 # apps = []
 # ai = "none" # none | assisted | heavy
+
+# Any text value may also be a per-language table, e.g. kind = { en = "...", cs = "..." }.
 
 # [[links]]
 # name = "Source code"
