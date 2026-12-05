@@ -1,0 +1,4 @@
+kind = "" # free-form: software, hardware, service, editor, ...
+# active_from = YYYY-MM-DD
+# active_until = YYYY-MM-DD # omit while still in use
+draft = true # hidden from the list until removed
