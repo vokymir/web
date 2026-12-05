@@ -1,0 +1,15 @@
+start_date = 2024-06-03
+# end_date = YYYY-MM-DD # omit while ongoing
+kind = { en = "game", cs = "hra" }
+languages = ["odin", "wasm"]
+occupation_refs = []
+# place = ""
+# color = ""
+apps = ["azimuth"]
+ai = "assisted" # none | assisted | heavy
+
+# Any text value may also be a per-language table, e.g. kind = { en = "...", cs = "..." }.
+
+[[links]]
+name = "Source code"
+url = "https://github.com/vokymir/azimuth/"
