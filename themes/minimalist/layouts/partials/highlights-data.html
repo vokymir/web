@@ -16,6 +16,7 @@
     "active_from" $r.active_from
     "active_until" $r.active_until
     "description" $p.Content
+    "draft" (default false $r.draft)
     "page" $p
   ) -}}
 {{- end -}}
