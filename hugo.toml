@@ -7,9 +7,11 @@ timeZone = 'Europe/Prague'
 enableGitInfo = true
 
 # Any value below may be a plain string (same in all languages) or a table
-# keyed by language code, e.g. { en = "...", cs = "..." }.
+# keyed by language: { en = "...", cs = "...", es = "..." }. The default
+# language is required; languages the site does not use yet are ignored.
 [params]
   goatcounter = "https://jakubvokoun.goatcounter.com/count"
+  description = { en = "Jakub Vokoun (a person)", cs = "Jakub Vokoun (člověk)" }
 
   [params.author]
     email = { en = "me@jakubvokoun.eu", cs = "ja@jakubvokoun.eu" }
@@ -18,20 +20,14 @@ enableGitInfo = true
   [languages.en]
     label = "English"
     weight = 1
-    [languages.en.params]
-      description = "Jakub Vokoun (a person)"
 
   [languages.cs]
     label = "Čeština"
     weight = 2
-    [languages.cs.params]
-      description = "Jakub Vokoun (člověk)"
 
   [languages.es]
     label = "Espaňol"
-    weight = 3
-    [languages.es.params]
-      description = "Jakub Vokoun (hombre)"
+    weight = 2
 
 [taxonomies]
 
@@ -42,3 +38,29 @@ enableGitInfo = true
   [[module.mounts]]
     source = "wasm"
     target = "static"
+
+# Build options. They are not set per page (never in front matter) and they
+# belong here, not in the theme: Hugo ignores a theme's cascade.
+# Entity bundles keep their metadata resources (record.toml, profile.toml)
+# unpublished; highlights are only listed, never rendered as pages.
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    kind = "home"
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+  [cascade.target]
+    kind = "page"
+    path = "{/orgs/**,/occupations/**,/projects/**}"
+
+[[cascade]]
+  [cascade.build]
+    publishResources = false
+    render = "never"
+    list = "local"
+  [cascade.target]
+    kind = "page"
+    path = "/highlights/**"

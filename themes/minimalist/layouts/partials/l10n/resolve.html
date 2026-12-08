@@ -1,77 +1,80 @@
 {{- /*
   Resolve one language-dependent value. Returns a dict:
-    value, fallback (true when English stands in), source, key, lang, default.
+    value, found, fallback (the default language stands in), source, key, lang, default.
+
+  Any value may be a plain value (same in every language) or a table keyed by
+  language: { en = "...", cs = "...", es = "..." }. See l10n/pick.html.
 
   Inputs (pick one mode):
-    page + key   bundle record.toml first, then the page's own front matter or
-                 body, then the default-language translation of the page.
-    param        a top-level site param, then the default site's param.
-    value        any value from a data file; a plain value is language-neutral,
-                 a table keyed by language is looked up, then default language.
+    page + key   1. record.toml of the page's bundle
+                 2. the page's own front matter (top level or [params]) or body
+                 3. the default-language translation of the page
+    param        a site param (dotted path allowed, "author.email"), then the
+                 default site's param
+    value        any raw value from a data file, front matter or record
   Optional: source, key (labels used by the missing-translation report).
 */ -}}
 {{- $lang := site.Language.Lang -}}
 {{- $default := hugo.Sites.Default.Language.Lang -}}
-{{- $page := .page -}}
 {{- $key := .key -}}
-{{- $source := .source -}}
-{{- $raw := .value -}}
-{{- $fromValue := false -}}
-{{- $value := "" -}}
-{{- $fallback := false -}}
+{{- $source := default "" .source -}}
+{{- $out := dict "value" "" "found" false "fallback" false -}}
 
-{{- if $page -}}
-  {{- $source = $page.Path -}}
-  {{- $rec := dict -}}
-  {{- with $page.Resources.GetMatch "record.toml" -}}{{- $rec = . | transform.Unmarshal -}}{{- end -}}
-  {{- if isset $rec $key -}}
-    {{- $source = printf "%s/record.toml" $page.Path -}}
-    {{- $raw = index $rec $key -}}
-    {{- $fromValue = true -}}
-  {{- else -}}
-    {{- $own := partial "l10n/get.html" (dict "page" $page "key" $key) -}}
-    {{- if ne (strings.TrimSpace (string $own)) "" -}}
-      {{- $value = $own -}}
-      {{- if ne $page.Lang $lang -}}{{- $fallback = true -}}{{- end -}}
-    {{- else if ne $page.Lang $default -}}
-      {{- range $page.AllTranslations -}}
-        {{- if eq .Lang $default -}}
-          {{- $en := partial "l10n/get.html" (dict "page" . "key" $key) -}}
-          {{- if ne (strings.TrimSpace (string $en)) "" -}}
-            {{- $value = $en -}}
-            {{- $fallback = true -}}
-          {{- end -}}
-        {{- end -}}
+{{- /* candidates: dicts of raw, src, other (comes from a page/site of another language) */ -}}
+{{- $cands := slice -}}
+{{- if .page -}}
+  {{- $p := .page -}}
+  {{- $source = $p.Path -}}
+  {{- with $p.Resources.GetMatch "record.toml" -}}
+    {{- $rec := partial "record.html" (dict "page" $p) -}}
+    {{- if isset $rec $key -}}
+      {{- $cands = $cands | append (dict "raw" (index $rec $key) "src" (printf "%s/record.toml" $p.Path) "other" false) -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $cands = $cands | append (dict "raw" (partial "l10n/get.html" (dict "page" $p "key" $key)) "src" $p.Path "other" (ne (lower $p.Lang) (lower $lang))) -}}
+  {{- if ne (lower $p.Lang) (lower $default) -}}
+    {{- range $p.AllTranslations -}}
+      {{- if eq (lower .Lang) (lower $default) -}}
+        {{- $cands = $cands | append (dict "raw" (partial "l10n/get.html" (dict "page" . "key" $key)) "src" .Path "other" true) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- else if .param -}}
   {{- $key = .param -}}
   {{- $source = "hugo.toml" -}}
-  {{- $raw = index site.Params (lower .param) -}}
-  {{- if and (not $raw) (ne $lang $default) -}}
-    {{- $raw = index hugo.Sites.Default.Params (lower .param) -}}
-    {{- if $raw -}}{{- $fallback = true -}}{{- end -}}
+  {{- $path := split (lower .param) "." -}}
+  {{- $here := site.Params -}}
+  {{- $there := hugo.Sites.Default.Params -}}
+  {{- range $path -}}
+    {{- $seg := . -}}
+    {{- if reflect.IsMap $here -}}{{- $here = index $here $seg -}}{{- else -}}{{- $here = "" -}}{{- end -}}
+    {{- if reflect.IsMap $there -}}{{- $there = index $there $seg -}}{{- else -}}{{- $there = "" -}}{{- end -}}
   {{- end -}}
-  {{- $fromValue = true -}}
+  {{- $cands = $cands | append (dict "raw" $here "src" $source "other" false) -}}
+  {{- if ne (lower $lang) (lower $default) -}}
+    {{- $cands = $cands | append (dict "raw" $there "src" $source "other" true) -}}
+  {{- end -}}
 {{- else -}}
-  {{- $fromValue = true -}}
+  {{- $cands = $cands | append (dict "raw" .value "src" $source "other" false) -}}
 {{- end -}}
 
-{{- if $fromValue -}}
-  {{- if reflect.IsMap $raw -}}
-    {{- $own := index $raw $lang -}}
-    {{- if $own -}}
-      {{- $value = $own -}}
-    {{- else -}}
-      {{- with index $raw $default -}}
-        {{- $value = . -}}
-        {{- if ne $lang $default -}}{{- $fallback = true -}}{{- end -}}
-      {{- end -}}
+{{- $o := newScratch -}}
+{{- $o.Set "value" "" -}}
+{{- $o.Set "found" false -}}
+{{- $o.Set "fallback" false -}}
+{{- $o.Set "src" $source -}}
+{{- range $cands -}}
+  {{- if not ($o.Get "found") -}}
+    {{- $c := . -}}
+    {{- $r := partial "l10n/pick.html" (dict "value" $c.raw "where" (printf "%s (%s)" $c.src $key)) -}}
+    {{- if $r.found -}}
+      {{- $o.Set "value" $r.value -}}
+      {{- $o.Set "found" true -}}
+      {{- $o.Set "src" $c.src -}}
+      {{- /* a value from a table that has this language is a translation, not a fallback */ -}}
+      {{- $o.Set "fallback" (cond $r.table $r.fallback $c.other) -}}
     {{- end -}}
-  {{- else if $raw -}}
-    {{- $value = $raw -}}
   {{- end -}}
 {{- end -}}
 
-{{- return (dict "value" $value "fallback" $fallback "source" $source "key" $key "lang" $lang "default" $default) -}}
+{{- return (dict "value" ($o.Get "value") "found" ($o.Get "found") "fallback" ($o.Get "fallback") "source" ($o.Get "src") "key" $key "lang" $lang "default" $default) -}}

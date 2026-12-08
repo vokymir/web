@@ -1,0 +1,33 @@
+{{- /* RSS feed. Titles and summaries go through the l10n resolver, so they work when they are language tables. */ -}}
+{{- $site := partial "site-title.html" . -}}
+{{- $title := (partial "l10n/resolve.html" (dict "page" . "key" "title")).value -}}
+{{- $pages := cond (or .IsHome .IsSection) .RegularPages .Pages -}}
+{{- $limit := site.Config.Services.RSS.Limit -}}
+{{- if ge $limit 1 -}}{{- $pages = $pages | first $limit -}}{{- end -}}
+{{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>{{ if .IsHome }}{{ $site }}{{ else }}{{ $title }} | {{ $site }}{{ end }}</title>
+    <link>{{ .Permalink }}</link>
+    <description>{{ (partial "l10n/resolve.html" (dict "param" "description")).value | transform.XMLEscape }}</description>
+    <generator>Hugo</generator>
+    <language>{{ site.Language.Lang }}</language>
+    {{- with $pages }}
+    <lastBuildDate>{{ (index . 0).Lastmod.Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</lastBuildDate>
+    {{- end }}
+    {{- with .OutputFormats.Get "RSS" }}
+    {{ printf "<atom:link href=%q rel=\"self\" type=%q />" .Permalink .MediaType.Type | safeHTML }}
+    {{- end }}
+    {{- range $pages }}
+    <item>
+      <title>{{ (partial "l10n/resolve.html" (dict "page" . "key" "title")).value | transform.XMLEscape }}</title>
+      <link>{{ .Permalink }}</link>
+      {{- with .PublishDate }}
+      <pubDate>{{ .Format "Mon, 02 Jan 2006 15:04:05 -0700" | safeHTML }}</pubDate>
+      {{- end }}
+      <guid>{{ .Permalink }}</guid>
+      <description>{{ (partial "l10n/resolve.html" (dict "page" . "key" "summary")).value | plainify | transform.XMLEscape }}</description>
+    </item>
+    {{- end }}
+  </channel>
+</rss>

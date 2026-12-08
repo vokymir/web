@@ -1,0 +1,14 @@
+{{- /*
+  Pages ordered by a localized value (default: the title), case-insensitive.
+  Sorting by Hugo's .Title is wrong when the title is a language table.
+  Input: dict "pages" P [ "key" "title" ]
+*/ -}}
+{{- $key := default "title" .key -}}
+{{- $items := slice -}}
+{{- range .pages -}}
+  {{- $v := (partial "l10n/resolve.html" (dict "page" . "key" $key)).value -}}
+  {{- $items = $items | append (dict "k" (lower (plainify (printf "%v" $v))) "p" .) -}}
+{{- end -}}
+{{- $out := slice -}}
+{{- range sort $items "k" -}}{{- $out = $out | append .p -}}{{- end -}}
+{{- return $out -}}

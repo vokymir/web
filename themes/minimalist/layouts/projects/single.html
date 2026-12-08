@@ -1,50 +1,9 @@
 {{ define "main" }}
 {{- $r := partial "records/project.html" . -}}
-{{- $color := default site.Params.neutralProjectColor $r.color -}}
-{{- $occColors := slice -}}
-{{- $occPages := slice -}}
-{{- range (default (slice) $r.occupation_refs) -}}
-  {{- $ref := . -}}
-  {{- $occ := partial "l10n/page-ref.html" $ref -}}
-  {{- if not $occ -}}{{- errorf "Project %s references missing occupation %q" $.File.Path $ref -}}{{- end -}}
-  {{- if ne $occ.Section "occupations" -}}{{- errorf "Project %s occupation ref %q is not an occupation" $.File.Path $ref -}}{{- end -}}
-  {{- $occPages = $occPages | append $occ -}}
-  {{- $or := partial "records/occupation.html" $occ -}}
-  {{- $oc := $or.color -}}
-  {{- if not $oc -}}
-    {{- with $or.organization_ref -}}
-      {{- $org := partial "l10n/page-ref.html" . -}}
-      {{- if not $org -}}{{- errorf "Occupation %s references missing organization %q" $occ.File.Path . -}}{{- end -}}
-      {{- $ogr := partial "records/org.html" $org -}}
-      {{- $oc = $ogr.color -}}
-    {{- end -}}
-  {{- end -}}
-  {{- if not $oc -}}{{- $oc = site.Params.neutralOccupationColor -}}{{- end -}}
-  {{- $occColors = $occColors | append $oc -}}
-{{- end -}}
-{{- $style := printf "--entity-color: %s;" ($color | safeCSS) -}}
-{{- $class := "entity-color" -}}
-{{- if gt (len $occColors) 1 -}}
-  {{- $uniq := $occColors | uniq -}}
-  {{- if gt (len $uniq) 1 -}}
-    {{- $stops := slice -}}
-    {{- $n := len $uniq -}}
-    {{- range $i, $c := $uniq -}}
-      {{- $start := mul (div 100.0 $n) $i -}}
-      {{- $end := mul (div 100.0 $n) (add $i 1) -}}
-      {{- $stops = $stops | append (printf "%s %.2f%% %.2f%%" ($c | safeCSS) $start $end) -}}
-    {{- end -}}
-    {{- $style = printf "--gradient-colors: %s;" (delimit $stops ", ") -}}
-    {{- $class = "entity-gradient" -}}
-  {{- else if not $r.color -}}
-    {{- $style = printf "--entity-color: %s;" ((index $uniq 0) | safeCSS) -}}
-  {{- end -}}
-{{- else if and (eq (len $occColors) 1) (not $r.color) -}}
-  {{- $style = printf "--entity-color: %s;" ((index $occColors 0) | safeCSS) -}}
-{{- end -}}
-<article class="{{ $class }}" style="{{ $style | safeCSS }}">
+{{- $s := partial "records/project-style.html" . -}}
+<article class="{{ $s.class }}" style="{{ $s.style | safeCSS }}">
   <header>
-    {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></p>{{ end -}}
+    {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></p>{{ end -}}
     <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
     <p class="meta">
       {{- if $r.kind }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span> {{ end -}}
@@ -54,32 +13,16 @@
   </header>
   {{ partial "prose.html" . }}
 
-  <dl>
-    {{- with $r.languages }}<dt>{{ i18n "languages_label" }}</dt><dd>{{ delimit . ", " }}</dd>{{ end -}}
-    {{- with $r.ai }}<dt>{{ i18n "ai_usage" }}</dt><dd>{{ i18n (printf "ai_%s" .) }}</dd>{{ end -}}
-    {{- if $r.place }}<dt>{{ i18n "place" }}</dt><dd>{{ partial "l10n.html" (dict "page" . "key" "place") }}</dd>{{ end -}}
-    <dt>{{ i18n "related_occupations" }}</dt>
-    <dd>
-      {{- if gt (len $occPages) 0 -}}
-        <ul class="plain-list">
-          {{- range $occPages -}}<li><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></li>{{- end -}}
-        </ul>
-      {{- else -}}
-        {{ i18n "independent_project" }}
-      {{- end -}}
-    </dd>
-  </dl>
-
-  {{- with $r.links -}}
-  <h2>{{ i18n "links" }}</h2>
-  <ul>
-    {{- range . -}}
-      {{- $url := dict "value" .url "source" "record.toml" "key" "links.url" -}}
-      {{- $name := dict "value" .name "source" "record.toml" "key" "links.name" -}}
-      <li><a href="{{ (partial "l10n/resolve.html" $url).value }}">{{ partial "l10n.html" $name }}</a></li>
-    {{- end -}}
-  </ul>
+  {{- $page := . -}}
+  {{- $rows := slice -}}
+  {{- range partial "records/project-fields.html" -}}
+    {{- $row := slice -}}
+    {{- $row = $row | append (i18n (printf "field_%s" .)) -}}
+    {{- $row = $row | append (partial "records/project-field.html" (dict "page" $page "field" .)) -}}
+    {{- $rows = $rows | append (dict "cells" $row) -}}
   {{- end -}}
+  <h2>{{ i18n "project_fields" }}</h2>
+  {{ partial "table.html" (dict "head" (slice (i18n "field") (i18n "value")) "rows" $rows "rowheader" true "class" "table-fields" "label" (i18n "project_fields")) }}
 
   {{- range (default (slice) $r.apps) -}}
     {{- partial "wasm-embed.html" (dict "app" . "title" .) -}}

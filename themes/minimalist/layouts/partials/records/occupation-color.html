@@ -1,0 +1,18 @@
+{{- /* Effective color of an occupation: own color, else its organization's, else neutral. Input: occupation page */ -}}
+{{- $occ := . -}}
+{{- $r := partial "records/occupation.html" $occ -}}
+{{- $c := partial "css-color.html" $r.color -}}
+{{- if not $c -}}
+  {{- with $r.organization_ref -}}
+    {{- $ref := . -}}
+    {{- $org := partial "l10n/page-ref.html" $ref -}}
+    {{- if not $org -}}
+      {{- errorf "Occupation %s references missing organization %q" $occ.File.Path $ref -}}
+    {{- else if ne $org.Section "orgs" -}}
+      {{- errorf "Occupation %s organization ref %q is not an organization" $occ.File.Path $ref -}}
+    {{- else -}}
+      {{- $c = partial "css-color.html" (partial "records/org.html" $org).color -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return (default site.Params.neutralOccupationColor $c) -}}

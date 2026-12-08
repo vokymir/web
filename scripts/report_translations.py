@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """Write missing-translations.md: every place where a language falls back to English.
 
-Run after the Hugo build. Three sources:
+Run after the Hugo build. Sources:
   1. rendered text marked by the theme's l10n partial (class l10n-fallback)
   2. content files that exist in the default language but not in another one
   3. theme i18n keys present in the default language but not in another one
+  4. language tables ({ en = "...", cs = "..." }) in any TOML file or front matter
+     that lack an entry, or have a blank entry, for a configured language
+  5. front matter keys of the default-language file that another language's file lacks
 """
 import re
 import sys
@@ -74,10 +77,71 @@ def i18n_keys(langs, default, missing):
                 missing[lang]['i18n'].append(f'{key}  ({path.relative_to(ROOT).as_posix()})')
 
 
+CODE = re.compile(r'^[a-z]{2,3}(-[a-z0-9]{2,8})*$')
+SKIP_DIRS = {'public', 'node_modules', '.git', 'archetypes', '.cache', '.npm', '.local', '.config', '.npm-global'}
+# Keys Hugo reads itself; they are not translations.
+HUGO_KEYS = {'date', 'lastmod', 'publishdate', 'expirydate', 'draft', 'slug', 'aliases', 'weight', 'outputs',
+             'translationkey', 'build', 'type', 'layout', 'url'}
+
+
+def front_matter(md):
+    m = re.match(r'\+\+\+\n(.*?)\+\+\+(?:\n|\Z)', md.read_text(encoding='utf-8'), re.S)
+    return tomllib.loads(m.group(1)) if m else {}
+
+
+def is_table(value, default):
+    return (isinstance(value, dict) and value and default in {str(k).lower() for k in value}
+            and all(CODE.match(str(k).lower()) for k in value))
+
+
+def tables(value, where, default, found):
+    if is_table(value, default):
+        found.append((where, {str(k).lower(): v for k, v in value.items()}))
+        return
+    if isinstance(value, dict):
+        for k, v in value.items():
+            tables(v, f'{where}.{k}' if where else str(k), default, found)
+    elif isinstance(value, list):
+        for i, v in enumerate(value):
+            tables(v, f'{where}[{i}]', default, found)
+
+
+def source_tables(langs, default, missing):
+    """Language tables that lack a configured language, in any TOML file or front matter."""
+    files = [p for p in ROOT.rglob('*.toml') if not set(p.relative_to(ROOT).parts) & SKIP_DIRS]
+    files += [p for p in (ROOT / 'content').rglob('*.md')]
+    for path in sorted(files):
+        data = tomllib.loads(path.read_text(encoding='utf-8')) if path.suffix == '.toml' else front_matter(path)
+        found = []
+        tables(data, '', default, found)
+        for where, table in found:
+            for lang in langs:
+                if lang != default and not (isinstance(table.get(lang), str) and table[lang].strip()) \
+                        and not (not isinstance(table.get(lang), str) and table.get(lang)):
+                    missing[lang]['tables'].append(f'{path.relative_to(ROOT).as_posix()}  {where}')
+
+
+def front_matter_keys(langs, default, missing):
+    """Keys that the default-language file sets and another language's file lacks."""
+    for md in sorted((ROOT / 'content').rglob(f'*.{default}.md')):
+        base = front_matter(md)
+        keys = {k for k in base if k not in HUGO_KEYS and k != 'params'} | {f'params.{k}' for k in base.get('params', {})}
+        for lang in langs:
+            other = md.with_name(md.name.replace(f'.{default}.md', f'.{lang}.md'))
+            if lang == default or not other.exists():
+                continue
+            fm = front_matter(other)
+            have = {k for k in fm if k != 'params'} | {f'params.{k}' for k in fm.get('params', {})}
+            for key in sorted(keys - have):
+                missing[lang]['keys'].append(f'{other.relative_to(ROOT).as_posix()}  {key}')
+
+
 def main():
     langs, default = config()
-    missing = defaultdict(lambda: {'rendered': defaultdict(set), 'files': [], 'i18n': []})
+    missing = defaultdict(lambda: {'rendered': defaultdict(set), 'files': [], 'i18n': [], 'tables': [], 'keys': []})
     rendered(missing)
+    source_tables(langs, default, missing)
+    front_matter_keys(langs, default, missing)
     content_files(langs, default, missing)
     i18n_keys(langs, default, missing)
 
@@ -89,7 +153,7 @@ def main():
         if lang == default:
             continue
         m = missing[lang]
-        count = len(m['rendered']) + len(m['files']) + len(m['i18n'])
+        count = len(m['rendered']) + len(m['files']) + len(m['i18n']) + len(m['tables']) + len(m['keys'])
         total += count
         lines += [f'## {lang} ({count})', '']
         if not count:
@@ -103,6 +167,10 @@ def main():
                 seen = ', '.join(sorted(pages)[:3]) + (f' (+{len(pages) - 3})' if len(pages) > 3 else '')
                 lines.append(f'| `{source}` | `{key}` | {seen} |')
             lines.append('')
+        if m['tables']:
+            lines += ['### Language tables without this language', ''] + [f'- `{k}`' for k in sorted(m['tables'])] + ['']
+        if m['keys']:
+            lines += ['### Front matter keys missing in this language\'s file', ''] + [f'- `{k}`' for k in m['keys']] + ['']
         if m['i18n']:
             lines += ['### UI strings (i18n)', ''] + [f'- `{k}`' for k in m['i18n']] + ['']
     OUT.write_text('\n'.join(lines), encoding='utf-8')

@@ -1,35 +1,27 @@
 {{ define "main" }}
 {{- $r := partial "records/occupation.html" . -}}
-{{- $color := default site.Params.neutralOccupationColor $r.color -}}
+{{- $color := partial "records/occupation-color.html" . -}}
 {{- $org := false -}}
-{{- with $r.organization_ref -}}
-  {{- $org = partial "l10n/page-ref.html" . -}}
-  {{- if not $org -}}{{- errorf "Occupation %s references missing organization %q" $.File.Path . -}}{{- end -}}
-  {{- if ne $org.Section "orgs" -}}{{- errorf "Occupation %s organization ref %q is not an org" $.File.Path . -}}{{- end -}}
-  {{- if not $r.color -}}
-    {{- $og := partial "records/org.html" $org -}}
-    {{- with $og.color -}}{{- $color = . -}}{{- end -}}
-  {{- end -}}
-{{- end -}}
+{{- with $r.organization_ref -}}{{- $org = partial "l10n/page-ref.html" . -}}{{- end -}}
 <article class="entity-color" style="--entity-color: {{ $color | safeCSS }};">
   <header>
     <p class="meta"><a href="{{ (site.GetPage "/occupations").RelPermalink }}">{{ i18n "occupations" }}</a></p>
     <h1>{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
-    <p class="meta"><span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>
+    {{ if $r.kind }}<p class="meta"><span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>{{ end }}
   </header>
   {{ partial "prose.html" . }}
   <dl>
     <dt>{{ i18n "start_date" }}</dt><dd><time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time></dd>
     <dt>{{ i18n "end_date" }}</dt><dd>{{ with $r.end_date }}<time datetime="{{ . }}">{{ . }}</time>{{ else }}{{ i18n "present" }}{{ end }}</dd>
     <dt>{{ i18n "organization" }}</dt>
-    <dd>{{ if $org }}<a href="{{ $org.RelPermalink }}">{{ partial "l10n.html" (dict "page" $org "key" "title") }}</a>{{ else }}{{ i18n "independent_occupation" }}{{ end }}</dd>
+    <dd>{{ if $org }}<a href="{{ $org.RelPermalink }}">{{ partial "l10n.html" (dict "page" $org "key" "title" "focusable" false) }}</a>{{ else }}{{ i18n "independent_occupation" }}{{ end }}</dd>
   </dl>
 
   <h2>{{ i18n "related_projects" }}</h2>
   <ul>
     {{- $projects := partial "records/occupation-projects.html" (dict "occupation" .) -}}
-    {{- range sort $projects "Title" -}}
-      <li><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></li>
+    {{- range partial "l10n/sort.html" (dict "pages" $projects) -}}
+      <li><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></li>
     {{- else -}}
       <li class="muted">{{ i18n "no_results" }}</li>
     {{- end -}}

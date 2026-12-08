@@ -1,0 +1,7 @@
+{{- /* A hex color from data, validated before it reaches a style attribute. Input: color, or "" for none. */ -}}
+{{- $c := . -}}
+{{- if and $c (not (findRE `^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$` (string $c))) -}}
+  {{- errorf "Invalid color %q: use a hex color such as #526b8a" $c -}}
+  {{- $c = "" -}}
+{{- end -}}
+{{- return $c -}}

@@ -1,0 +1,30 @@
+{{- /*
+  Color encoding of a project. Input: project page. Returns dict: class, style, color, colors (all shown), source (explicit | occupations | neutral).
+  An explicit color wins. Otherwise the project takes the color of its
+  occupations: one color directly, several as a hard-stop gradient.
+*/ -}}
+{{- $r := partial "records/project.html" . -}}
+{{- $explicit := partial "css-color.html" $r.color -}}
+{{- $cols := slice -}}
+{{- range partial "records/project-occupations.html" . -}}
+  {{- $cols = $cols | append (partial "records/occupation-color.html" .) -}}
+{{- end -}}
+{{- $uniq := $cols | uniq -}}
+{{- $class := "entity-color" -}}
+{{- $color := default site.Params.neutralProjectColor $explicit -}}
+{{- $style := "" -}}
+{{- if and (not $explicit) (gt (len $uniq) 1) -}}
+  {{- $stops := slice -}}
+  {{- $n := len $uniq -}}
+  {{- range $i, $c := $uniq -}}
+    {{- $stops = $stops | append (printf "%s %.2f%% %.2f%%" $c (mul (div 100.0 $n) $i) (mul (div 100.0 $n) (add $i 1))) -}}
+  {{- end -}}
+  {{- $style = printf "--gradient-colors: %s;" (delimit $stops ", ") -}}
+  {{- $class = "entity-gradient" -}}
+{{- else -}}
+  {{- if and (not $explicit) (eq (len $uniq) 1) -}}{{- $color = index $uniq 0 -}}{{- end -}}
+  {{- $style = printf "--entity-color: %s;" $color -}}
+{{- end -}}
+{{- $source := cond (ne (string $explicit) "") "explicit" (cond (gt (len $uniq) 0) "occupations" "neutral") -}}
+{{- $colors := cond (eq $source "occupations") $uniq (slice $color) -}}
+{{- return (dict "class" $class "style" $style "color" $color "colors" $colors "source" $source) -}}

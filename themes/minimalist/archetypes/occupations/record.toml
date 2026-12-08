@@ -1,3 +1,4 @@
+# Any value may be per language: kind = { en = "...", cs = "...", es = "..." } (the default language is required).
 kind = "employment" # free-form: education, employment, internship, ...
 # organization_ref = "/orgs/example-org"
 start_date = {{ dateFormat "2006-01-02" .Date }}

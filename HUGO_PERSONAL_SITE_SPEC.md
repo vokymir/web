@@ -52,7 +52,7 @@ Use stable, readable names. Prefer explicit code over clever template abstractio
 
 ### Localized values and English fallback
 
-Every displayed value is assumed to be language-dependent. A value in `record.toml`, a data file or `hugo.toml` is either a plain value (the same in all languages) or a table keyed by language (`kind = { en = "...", cs = "..." }`); the table must include the default language. Layouts never read such values directly: they call the theme partial `l10n.html` (`dict "page" . "key" "title"`, or `dict "value" $x "source" "..." "key" "..."`), with `l10n/resolve.html` for attribute contexts and `l10n/pages.html` / `l10n/page-ref.html` for listings and references.
+Every displayed value is assumed to be language-dependent. A value in `record.toml`, a data file or `hugo.toml` is either a plain value (the same in all languages) or a table keyed by language (`kind = { en = "...", cs = "..." }`); the table is on one line, uses `=`, must include the default language, and may name languages the site does not use yet (ignored). The same works in front matter, but Hugo discards a table in top-level `title`, `summary` and `description`: put those under `[params]` or in `record.toml`. Full rules: `AGENTS.md`. Layouts never read such values directly: they call the theme partial `l10n.html` (`dict "page" . "key" "title"`, or `dict "value" $x "source" "..." "key" "..."`), with `l10n/resolve.html` for attribute contexts and `l10n/pages.html` / `l10n/page-ref.html` for listings and references.
 
 Lookup order: the bundle's `record.toml`, then the page's own language, then the default-language translation. When English stands in, the text is rendered with a dotted underline (`.l10n-fallback`), is keyboard-focusable, and shows a tooltip on hover and focus saying that no translation was provided. A page that has no translation at all is listed through its default-language page, marked the same way.
 
@@ -170,7 +170,7 @@ The exact file extension for validation/download scripts is an implementation ch
 
 ### Theme/content separation
 
-The theme owns generic presentation and reusable behavior: layouts, partials, CSS, JS, i18n strings, archetypes (bundle-style, one per content type), generic shortcodes, generic render hooks, and the configuration that depends on them: Markdown/math/highlight settings, outputs, the build-option cascade, and default `params`. The site's `hugo.toml` holds only site-specific values, languages, and module mounts; the site has no `archetypes/` of its own, because a site-level `default.md` would override the theme's per-type archetypes. It must not contain personal biography, projects, organizations, occupations, tools, or site-specific records.
+The theme owns generic presentation and reusable behavior: layouts, partials, CSS, JS, i18n strings, archetypes (bundle-style, one per content type), generic shortcodes, generic render hooks, and the configuration that depends on them: Markdown/math/highlight settings, outputs, and default `params`. The site's `hugo.toml` holds only site-specific values, languages, and module mounts; the site has no `archetypes/` of its own, because a site-level `default.md` would override the theme's per-type archetypes. It must not contain personal biography, projects, organizations, occupations, tools, or site-specific records.
 
 The site repository owns its content, TOML record schemas, WASM manifest, validation rules for this particular content model, build scripts, and deployment workflow. The theme should be reusable with another site's content, while a starter/example site can document the expected schema.
 
@@ -187,7 +187,7 @@ The site repository owns its content, TOML record schemas, WASM manifest, valida
 - Use directory/content paths as stable entity identifiers; do not repeat an `id` field that duplicates the directory name.
 - Prefer TOML date literals (`YYYY-MM-DD`) for dates, not quoted strings.
 - Optional TOML fields should be omitted rather than represented as `null` (TOML has no native null value).
-- Never set `build` options in front matter. The theme's `hugo.toml` holds them once as `[[cascade]]` entries targeted by path and kind: `publishResources = false` for the homepage and the `orgs`, `occupations`, `projects` and `highlights` bundles, plus `render = "never"` and `list = "local"` for highlights. A resource is still published when a template explicitly publishes it (for example by using its `RelPermalink`); parsing `record.toml` alone should not publish it. A front-matter `build` key is allowed only as a true exception and needs a `# build-exception: <reason>` comment; the source validator enforces this.
+- Never set `build` options in front matter. The site's `hugo.toml` holds them once as `[[cascade]]` entries (Hugo does not merge a theme's cascade) targeted by path and kind: `publishResources = false` for the homepage and the `orgs`, `occupations`, `projects` and `highlights` bundles, plus `render = "never"` and `list = "local"` for highlights. A resource is still published when a template explicitly publishes it (for example by using its `RelPermalink`); parsing `record.toml` alone should not publish it. A front-matter `build` key is allowed only as a true exception and needs a `# build-exception: <reason>` comment; the source validator enforces this.
 - Load a bundle's `record.toml` through the page's `.Resources.Get` and `transform.Unmarshal`. Fail the build if a required resource is missing or malformed.
 
 ### Homepage/profile
@@ -276,7 +276,7 @@ There is one **Highlights** page. It is for things worth highlighting/liking (so
 
 Use a page bundle per highlighted item under `content/highlights/<slug>/` (not one shared list file). Keep language-neutral facts in `record.toml`; keep localized title/link/description in `index.en.md` / `index.cs.md`. This gives full multilingual control (different links/descriptions per language).
 
-Highlight items should not render as standalone pages but must still be listed. Their build options come from the theme cascade (see General); nothing is repeated in the items or the section `_index` front matter.
+Highlight items should not render as standalone pages but must still be listed. Their build options come from the site cascade (see General); nothing is repeated in the items or the section `_index` front matter.
 
 Example `record.toml`:
 

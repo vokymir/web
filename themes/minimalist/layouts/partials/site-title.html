@@ -1,0 +1,3 @@
+{{- /* Site title in the current language: params.title (may be a language table), else Hugo's title. */ -}}
+{{- $r := partial "l10n/resolve.html" (dict "param" "title") -}}
+{{- return (cond $r.found $r.value site.Title) -}}

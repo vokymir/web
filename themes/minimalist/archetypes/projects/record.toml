@@ -8,7 +8,8 @@ occupation_refs = []
 # apps = []
 # ai = "none" # none | assisted | heavy
 
-# Any text value may also be a per-language table, e.g. kind = { en = "...", cs = "..." }.
+# Any value may be per language: kind = { en = "...", cs = "...", es = "..." } (the default language is required).
+# Title, summary and description as tables go under [params] in the .md front matter, or here.
 
 # [[links]]
 # name = "Source code"

@@ -1,0 +1,52 @@
+{{- /*
+  Pick the entry for the current language out of one raw value.
+  Input: dict "value" V "where" "<file and key, for error messages>"
+
+  A table is a map that has an entry for the current or the default language,
+  e.g. { en = "...", cs = "...", es = "..." }. Keys are matched case-insensitively;
+  languages the site does not use are ignored. A blank entry counts as missing.
+  Any other value is language-neutral and returned unchanged.
+
+  Returns dict: value, found, fallback (the default language stood in), table.
+*/ -}}
+{{- $raw := .value -}}
+{{- $lang := lower site.Language.Lang -}}
+{{- $default := lower hugo.Sites.Default.Language.Lang -}}
+{{- $o := newScratch -}}
+{{- $o.Set "value" "" -}}
+{{- $o.Set "found" false -}}
+{{- $o.Set "fallback" false -}}
+{{- $o.Set "table" false -}}
+{{- if reflect.IsMap $raw -}}
+  {{- $t := newScratch -}}
+  {{- $codes := true -}}
+  {{- range $k, $v := $raw -}}
+    {{- $t.SetInMap "t" (lower (string $k)) $v -}}
+    {{- if not (findRE `^[a-z]{2,3}(-[a-z0-9]{2,8})*$` (lower (string $k))) -}}{{- $codes = false -}}{{- end -}}
+  {{- end -}}
+  {{- $m := default (dict) ($t.Get "t") -}}
+  {{- if or (isset $m $lang) (isset $m $default) -}}
+    {{- $o.Set "table" true -}}
+    {{- $own := index $m $lang -}}
+    {{- if partial "l10n/has.html" $own -}}
+      {{- $o.Set "value" $own -}}
+      {{- $o.Set "found" true -}}
+    {{- else -}}
+      {{- $def := index $m $default -}}
+      {{- if partial "l10n/has.html" $def -}}
+        {{- $o.Set "value" $def -}}
+        {{- $o.Set "found" true -}}
+        {{- $o.Set "fallback" (ne $lang $default) -}}
+      {{- end -}}
+    {{- end -}}
+  {{- else if and $codes (gt (len $raw) 0) -}}
+    {{- errorf "%s: this language table has no entry for the default language. Add %s = \"...\"." .where $default -}}
+  {{- else -}}
+    {{- $o.Set "value" $raw -}}
+    {{- $o.Set "found" true -}}
+  {{- end -}}
+{{- else if partial "l10n/has.html" $raw -}}
+  {{- $o.Set "value" $raw -}}
+  {{- $o.Set "found" true -}}
+{{- end -}}
+{{- return (dict "value" ($o.Get "value") "found" ($o.Get "found") "fallback" ($o.Get "fallback") "table" ($o.Get "table")) -}}

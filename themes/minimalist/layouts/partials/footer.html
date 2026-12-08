@@ -1,21 +1,24 @@
 <div class="footer-links">
-  <span>{{ site.Title }}</span>
+  <span>{{ partial "site-title.html" . }}</span>
   {{- range hugo.Data.footer.links -}}
     {{- $item := . -}}
-    {{- $label := partial "l10n.html" (dict "value" $item.label "source" "data/footer.toml" "key" "link label") -}}
+    {{- $label := partial "l10n.html" (dict "value" $item.label "source" "data/footer.toml" "key" "link label" "focusable" false) -}}
+    {{- $page := (partial "l10n/resolve.html" (dict "value" $item.page "source" "data/footer.toml" "key" "page")).value -}}
+    {{- $url := (partial "l10n/resolve.html" (dict "value" $item.url "source" "data/footer.toml" "key" "url")).value -}}
     {{- if $item.rss -}}
       {{- with $.OutputFormats.Get "RSS" -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
-    {{- else if $item.page -}}
-      {{- with site.GetPage $item.page -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
-    {{- else if $item.url -}}
-      <a href="{{ $item.url }}">{{ $label }}</a>
+    {{- else if $page -}}
+      {{- with site.GetPage $page -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
+    {{- else if $url -}}
+      <a href="{{ $url }}">{{ $label }}</a>
     {{- end -}}
   {{- end -}}
 </div>
 <div class="muted">
   {{- range $i, $n := hugo.Data.footer.note -}}
     {{- if $i }} {{ end -}}
-    {{- $label := partial "l10n.html" (dict "value" $n.label "source" "data/footer.toml" "key" "note label") -}}
-    {{- with $n.url -}}<a href="{{ . }}">{{ $label }}</a>{{- else -}}{{ $label }}{{- end -}}
+    {{- $label := partial "l10n.html" (dict "value" $n.label "source" "data/footer.toml" "key" "note label" "focusable" false) -}}
+    {{- $url := (partial "l10n/resolve.html" (dict "value" $n.url "source" "data/footer.toml" "key" "url")).value -}}
+    {{- with $url -}}<a href="{{ . }}">{{ $label }}</a>{{- else -}}{{ $label }}{{- end -}}
   {{- end -}}
 </div>

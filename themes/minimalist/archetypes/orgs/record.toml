@@ -1,3 +1,4 @@
+# Any value may be per language: kind = { en = "...", cs = "...", es = "..." } (the default language is required).
 kind = "organization" # free-form: university, company, nonprofit, ...
 # website = "https://example.com/"
 # color = "#526b8a"

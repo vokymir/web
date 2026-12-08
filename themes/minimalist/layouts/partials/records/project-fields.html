@@ -1,0 +1,6 @@
+{{- /*
+  Every field of a project, in display order. One list drives every table that
+  shows projects. Each key has a label i18n "field_<key>" and a renderer in
+  records/project-field.html. Add a field here, in the renderer and in i18n.
+*/ -}}
+{{- return (slice "kind" "start_date" "end_date" "languages" "ai" "place" "occupations" "apps" "color" "links" "published") -}}

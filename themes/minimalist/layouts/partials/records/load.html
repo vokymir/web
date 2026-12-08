@@ -1,0 +1,20 @@
+{{- /*
+  A bundle's record.toml with every top-level language table already resolved
+  to the current language (default language when missing). For layout logic
+  and for neutral data (dates, colors, refs). Text that is displayed goes
+  through l10n.html instead, which also marks fallbacks.
+  Input: page
+*/ -}}
+{{- $page := . -}}
+{{- $raw := partial "record.html" (dict "page" $page) -}}
+{{- $o := newScratch -}}
+{{- $o.Set "r" (dict) -}}
+{{- range $k, $v := $raw -}}
+  {{- if reflect.IsMap $v -}}
+    {{- $r := partial "l10n/pick.html" (dict "value" $v "where" (printf "%s/record.toml (%s)" $page.Path $k)) -}}
+    {{- if $r.found -}}{{- $o.SetInMap "r" $k $r.value -}}{{- end -}}
+  {{- else -}}
+    {{- $o.SetInMap "r" $k $v -}}
+  {{- end -}}
+{{- end -}}
+{{- return ($o.Get "r") -}}

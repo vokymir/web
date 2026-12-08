@@ -1,5 +1,5 @@
 [module.hugoVersion]
-  min = "0.146.0"
+  min = "0.156.0"
 
 [params]
   latestSections = ["blog", "projects"]
@@ -29,26 +29,6 @@
   taxonomy = ["HTML"]
   term = ["HTML"]
 
-# Build options are never set per page. Entity bundles keep internal metadata
-# resources (record.toml, profile.toml) unpublished; highlights are only listed.
-[[cascade]]
-  [cascade.build]
-    publishResources = false
-  [cascade.target]
-    kind = "home"
-
-[[cascade]]
-  [cascade.build]
-    publishResources = false
-  [cascade.target]
-    kind = "page"
-    path = "{/orgs/**,/occupations/**,/projects/**}"
-
-[[cascade]]
-  [cascade.build]
-    publishResources = false
-    render = "never"
-    list = "local"
-  [cascade.target]
-    kind = "page"
-    path = "/highlights/**"
+# Build options (cascade) cannot live in a theme: Hugo does not merge a theme's
+# `cascade` into the site config (verified with `hugo config`). The site's
+# hugo.toml carries them; scripts/validate_source.py fails when they are missing.

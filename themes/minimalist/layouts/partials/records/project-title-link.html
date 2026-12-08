@@ -1,0 +1,2 @@
+{{- /* Link to a project, titled in the current language. */ -}}
+<a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a>

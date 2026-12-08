@@ -1,16 +1,17 @@
-{{- /* Raw page-level value for one key, in the page's own language. */ -}}
+{{- /*
+  Raw page-level value for one key, as authored in the page's own language.
+  Front matter wins (top level, or under [params]; the latter is the only place
+  where a language table can hold title, summary or description, because Hugo
+  discards a table in those top-level keys). Then Hugo's built-in value.
+*/ -}}
 {{- $p := .page -}}
-{{- $k := .key -}}
-{{- $v := "" -}}
-{{- if eq $k "title" -}}
-  {{- $v = $p.Title -}}
-{{- else if eq $k "summary" -}}
-  {{- $v = $p.Summary -}}
-{{- else if eq $k "description" -}}
-  {{- $v = $p.Description -}}
-{{- else if eq $k "content" -}}
-  {{- $v = $p.Content -}}
-{{- else -}}
-  {{- $v = or (index $p.Params (lower $k)) "" -}}
+{{- $k := lower .key -}}
+{{- $v := index $p.Params $k -}}
+{{- if not (partial "l10n/has.html" $v) -}}
+  {{- if eq $k "title" -}}{{- $v = $p.Title -}}
+  {{- else if eq $k "summary" -}}{{- $v = $p.Summary -}}
+  {{- else if eq $k "description" -}}{{- $v = $p.Description -}}
+  {{- else if eq $k "content" -}}{{- $v = $p.Content -}}
+  {{- end -}}
 {{- end -}}
 {{- return $v -}}

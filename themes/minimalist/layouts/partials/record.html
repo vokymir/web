@@ -1,12 +1,16 @@
+{{- /*
+  Load a bundle's TOML resource as authored (language tables intact).
+  Input: dict "page" P [ "name" "record.toml" ]
+  Fails the build with the file and a hint instead of a raw parser error.
+*/ -}}
 {{- $page := .page -}}
 {{- $name := default "record.toml" .name -}}
 {{- $res := $page.Resources.GetMatch $name -}}
 {{- if not $res -}}
   {{- errorf "Missing %s in %s" $name $page.File.Path -}}
 {{- end -}}
-{{- $data := dict -}}
 {{- $result := try ($res | transform.Unmarshal) -}}
 {{- if $result.Err -}}
-  {{- errorf "Invalid TOML in %s: %s" $res.Name $result.Err -}}
+  {{- errorf "Invalid TOML in %s%s: %s\nA value per language is an inline table with '=' and on one line: { en = \"...\", cs = \"...\" } (not '{ en: \"...\" }'). For long text use a [table] header instead." $page.File.Dir $name $result.Err -}}
 {{- end -}}
 {{- return $result.Value -}}

@@ -1,21 +1,34 @@
 {{- /*
-  Render a language-dependent value. Use anywhere:
+  Render a language-dependent value. Use anywhere, on any value from any file:
     {{ partial "l10n.html" (dict "page" . "key" "title") }}
     {{ partial "l10n.html" (dict "value" $item.label "source" "data/nav.toml" "key" "label") }}
-  Options: plain (strip HTML), truncate (n characters), block (use <div>).
-  When English stands in, the text is dotted-underlined, announces the missing
-  translation on hover/focus, and carries data-l10n-* attributes that
-  scripts/report_translations.py collects after the build.
+    {{ partial "l10n.html" (dict "param" "author.email") }}
+  Options:
+    plain      strip HTML
+    truncate   n characters (implies plain)
+    markdown   render the text as inline Markdown (needs page)
+    block      wrap in <div> instead of <span>
+    focusable  false inside links, where the link itself takes focus (default true)
+  When the default language stands in, the text is dotted-underlined, announces
+  the missing translation on hover/focus, and carries data-l10n-* attributes
+  that scripts/report_translations.py collects after the build.
 */ -}}
 {{- $r := partial "l10n/resolve.html" . -}}
 {{- $v := $r.value -}}
+{{- if and .markdown .page $r.found (eq (printf "%T" $v) "string") -}}
+  {{- $v = .page.RenderString (dict "display" "inline") $v -}}
+{{- end -}}
 {{- if .plain -}}{{- $v = $v | plainify -}}{{- end -}}
 {{- with .truncate -}}{{- $v = $v | plainify | truncate . -}}{{- end -}}
-{{- if and $r.fallback (ne (strings.TrimSpace (string $v)) "") -}}
+{{- $focusable := true -}}
+{{- if isset . "focusable" -}}{{- $focusable = .focusable -}}{{- end -}}
+{{- if and $r.fallback $r.found (ne (strings.TrimSpace (string $v)) "") -}}
+  {{- $tip := i18n "l10n_fallback" -}}
+  {{- /* literal tags: html/template escapes a "<" that is followed by an action */ -}}
   {{- if .block -}}
-<div class="l10n-fallback" lang="{{ $r.default }}" tabindex="0" data-tooltip="{{ i18n "l10n_fallback" }}" aria-description="{{ i18n "l10n_fallback" }}" data-l10n-lang="{{ $r.lang }}" data-l10n-source="{{ $r.source }}" data-l10n-key="{{ $r.key }}">{{ $v }}</div>
+<div class="l10n-fallback" lang="{{ $r.default }}"{{ if $focusable }} tabindex="0"{{ end }} data-tooltip="{{ $tip }}" aria-description="{{ $tip }}" data-l10n-lang="{{ $r.lang }}" data-l10n-source="{{ $r.source }}" data-l10n-key="{{ $r.key }}">{{ $v }}</div>
   {{- else -}}
-<span class="l10n-fallback" lang="{{ $r.default }}" tabindex="0" data-tooltip="{{ i18n "l10n_fallback" }}" aria-description="{{ i18n "l10n_fallback" }}" data-l10n-lang="{{ $r.lang }}" data-l10n-source="{{ $r.source }}" data-l10n-key="{{ $r.key }}">{{ $v }}</span>
+<span class="l10n-fallback" lang="{{ $r.default }}"{{ if $focusable }} tabindex="0"{{ end }} data-tooltip="{{ $tip }}" aria-description="{{ $tip }}" data-l10n-lang="{{ $r.lang }}" data-l10n-source="{{ $r.source }}" data-l10n-key="{{ $r.key }}">{{ $v }}</span>
   {{- end -}}
 {{- else -}}
   {{- $v -}}

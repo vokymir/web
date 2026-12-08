@@ -90,3 +90,40 @@ other = "Hodně AI"
 
 [l10n_fallback]
 other = "Překlad není k dispozici; zobrazen anglický text."
+
+[project]
+other = "Projekt"
+[project_fields]
+other = "Údaje o projektu"
+[field]
+other = "Pole"
+[value]
+other = "Hodnota"
+[none]
+other = "žádné"
+[color_occupations]
+other = "podle aktivit"
+[color_neutral]
+other = "výchozí"
+[field_kind]
+other = "Druh"
+[field_start_date]
+other = "Začátek"
+[field_end_date]
+other = "Konec"
+[field_languages]
+other = "Jazyky"
+[field_ai]
+other = "Použití AI"
+[field_place]
+other = "Místo"
+[field_occupations]
+other = "Aktivity"
+[field_apps]
+other = "Aplikace"
+[field_color]
+other = "Barva"
+[field_links]
+other = "Odkazy"
+[field_published]
+other = "Publikováno"

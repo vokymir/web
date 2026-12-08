@@ -1,0 +1,16 @@
+{{- /* Occupation pages of a project, from occupation_refs, validated. Input: project page */ -}}
+{{- $project := . -}}
+{{- $r := partial "records/project.html" $project -}}
+{{- $out := slice -}}
+{{- range (default (slice) $r.occupation_refs) -}}
+  {{- $ref := . -}}
+  {{- $occ := partial "l10n/page-ref.html" $ref -}}
+  {{- if not $occ -}}
+    {{- errorf "Project %s references missing occupation %q" $project.File.Path $ref -}}
+  {{- else if ne $occ.Section "occupations" -}}
+    {{- errorf "Project %s occupation ref %q is not an occupation" $project.File.Path $ref -}}
+  {{- else -}}
+    {{- $out = $out | append $occ -}}
+  {{- end -}}
+{{- end -}}
+{{- return $out -}}

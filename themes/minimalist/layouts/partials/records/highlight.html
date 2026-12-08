@@ -1,2 +1,2 @@
-{{- $data := partial "record.html" (dict "page" . "name" "record.toml") -}}
-{{- return $data -}}
+{{- /* Record of one highlight with language tables resolved. */ -}}
+{{- return (partial "records/load.html" .) -}}

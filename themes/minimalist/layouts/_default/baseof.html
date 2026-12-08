@@ -8,7 +8,7 @@
   <header class="site-header">
     <div class="wrap">
       <div class="site-top">
-        <p class="site-title"><a href="{{ site.Home.RelPermalink }}">{{ site.Title }}</a></p>
+        <p class="site-title"><a href="{{ site.Home.RelPermalink }}">{{ partial "site-title.html" . }}</a></p>
         {{ partial "lang-switch.html" . }}
       </div>
       {{ partial "nav.html" . }}

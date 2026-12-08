@@ -2,24 +2,43 @@
 <section>
   <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
   {{ partial "prose.html" . }}
+  {{- $projects := sort (partial "l10n/pages.html" (dict "section" "projects")) "Date" "desc" -}}
   <ul class="card-list">
-    {{- range sort (partial "l10n/pages.html" (dict "section" "projects")) "Date" "desc" -}}
+    {{- range $projects -}}
       {{- $r := partial "records/project.html" . -}}
-      {{- $color := default site.Params.neutralProjectColor $r.color -}}
-      <li class="card entity-color" style="--entity-color: {{ $color | safeCSS }};">
+      {{- $s := partial "records/project-style.html" . -}}
+      <li class="card {{ $s.class }}" style="{{ $s.style | safeCSS }}">
         <article>
           <p class="meta">
             {{- if $r.kind }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span> {{ end -}}
             <time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>{{ with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end }}
           </p>
-          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
-          {{ partial "summary.html" (dict "page" . "truncate" 220) }}
-          {{- with $r.languages }}<p class="meta">{{ delimit . ", " }}</p>{{ end -}}
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></h2>
+          {{ partial "summary.html" (dict "page" . "truncate" 220 "focusable" false) }}
+          {{- with $r.languages }}<p class="meta">
+            {{- range $i, $l := . }}{{ if $i }}, {{ end }}{{ partial "l10n.html" (dict "value" $l "source" (printf "%s/record.toml" $.Path) "key" "languages") }}{{ end -}}
+          </p>{{ end -}}
         </article>
       </li>
     {{- else -}}
       <li class="muted">{{ i18n "no_results" }}</li>
     {{- end -}}
   </ul>
+
+  {{- if $projects -}}
+    {{- $fields := partial "records/project-fields.html" -}}
+    {{- $head := slice (i18n "project") -}}
+    {{- range $fields -}}{{- $head = $head | append (i18n (printf "field_%s" .)) -}}{{- end -}}
+    {{- $rows := slice -}}
+    {{- range $projects -}}
+      {{- $page := . -}}
+      {{- $row := slice -}}
+      {{- $row = $row | append (partial "records/project-title-link.html" .) -}}
+      {{- range $fields -}}{{- $row = $row | append (partial "records/project-field.html" (dict "page" $page "field" .)) -}}{{- end -}}
+      {{- $rows = $rows | append (dict "cells" $row) -}}
+    {{- end -}}
+    <h2>{{ i18n "project_fields" }}</h2>
+    {{ partial "table.html" (dict "head" $head "rows" $rows "rowheader" true "label" (i18n "project_fields")) }}
+  {{- end -}}
 </section>
 {{ end }}

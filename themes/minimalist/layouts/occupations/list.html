@@ -3,24 +3,18 @@
   <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
   {{ partial "prose.html" . }}
   <ul class="card-list">
-    {{- range sort (partial "l10n/pages.html" (dict "section" "occupations")) "Title" -}}
+    {{- range partial "l10n/sort.html" (dict "pages" (partial "l10n/pages.html" (dict "section" "occupations"))) -}}
       {{- $r := partial "records/occupation.html" . -}}
-      {{- $color := default site.Params.neutralOccupationColor $r.color -}}
-      {{- if not $r.color -}}
-        {{- with $r.organization_ref -}}
-          {{- $org := partial "l10n/page-ref.html" . -}}
-          {{- if $org -}}{{- $og := partial "records/org.html" $org -}}{{- with $og.color -}}{{- $color = . -}}{{- end -}}{{- end -}}
-        {{- end -}}
-      {{- end -}}
+      {{- $color := partial "records/occupation-color.html" . -}}
       <li class="card entity-color" style="--entity-color: {{ $color | safeCSS }};">
         <article>
-          <p class="meta">{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>
-          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
+          <p class="meta">{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}{{ if $r.kind }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span>{{ end }}</p>
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></h2>
           <p class="meta">
             <time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>
             {{- with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "present" }}{{ end -}}
           </p>
-          {{ partial "summary.html" (dict "page" . "truncate" 220) }}
+          {{ partial "summary.html" (dict "page" . "truncate" 220 "focusable" false) }}
         </article>
       </li>
     {{- else -}}

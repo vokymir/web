@@ -1,0 +1,37 @@
+{{- /* One field of a project as table-cell HTML. Input: dict "page" P "field" "<key>" */ -}}
+{{- $p := .page -}}
+{{- $r := partial "records/project.html" $p -}}
+{{- $src := printf "%s/record.toml" $p.Path -}}
+{{- $f := .field -}}
+{{- if eq $f "kind" -}}
+  {{- if $r.kind }}<span class="pill">{{ partial "l10n.html" (dict "page" $p "key" "kind") }}</span>{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "start_date" -}}
+  {{- with $r.start_date }}<time datetime="{{ . }}">{{ . }}</time>{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "end_date" -}}
+  {{- with $r.end_date }}<time datetime="{{ . }}">{{ . }}</time>{{ else }}{{ i18n "ongoing" }}{{ end -}}
+{{- else if eq $f "languages" -}}
+  {{- with $r.languages }}{{ range $i, $l := . }}{{ if $i }}, {{ end }}{{ partial "l10n.html" (dict "value" $l "source" $src "key" "languages") }}{{ end }}{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "ai" -}}
+  {{- with $r.ai }}{{ i18n (printf "ai_%s" .) }}{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "place" -}}
+  {{- if $r.place }}{{ partial "l10n.html" (dict "page" $p "key" "place") }}{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "occupations" -}}
+  {{- $occ := partial "records/project-occupations.html" $p -}}
+  {{- if $occ -}}
+    <ul class="plain-list">{{ range $occ }}<li><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></li>{{ end }}</ul>
+  {{- else -}}
+    {{ i18n "independent_project" }}
+  {{- end -}}
+{{- else if eq $f "apps" -}}
+  {{- with $r.apps }}<ul class="plain-list">{{ range . }}<li><a href="/{{ . }}/">{{ . }}</a></li>{{ end }}</ul>{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "color" -}}
+  {{- $s := partial "records/project-style.html" $p -}}
+  {{- range $i, $c := $s.colors }}{{ if $i }}, {{ end }}<span class="swatch" aria-hidden="true" style="--swatch: {{ $c | safeCSS }};"></span><code>{{ $c }}</code>{{ end }}
+  {{- if ne $s.source "explicit" }} <span class="muted">({{ i18n (printf "color_%s" $s.source) }})</span>{{ end -}}
+{{- else if eq $f "links" -}}
+  {{- with $r.links }}<ul class="plain-list">{{ range . }}<li><a href="{{ (partial "l10n/resolve.html" (dict "value" .url "source" $src "key" "links.url")).value }}">{{ partial "l10n.html" (dict "value" .name "source" $src "key" "links.name" "focusable" false) }}</a></li>{{ end }}</ul>{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else if eq $f "published" -}}
+  {{- if not $p.Date.IsZero }}<time datetime="{{ $p.Date.Format "2006-01-02" }}">{{ $p.Date.Format "2006-01-02" }}</time>{{ else }}{{ partial "none.html" }}{{ end -}}
+{{- else -}}
+  {{- errorf "records/project-field.html: unknown field %q" $f -}}
+{{- end -}}

@@ -1,6 +1,6 @@
 {{ define "main" }}
 <article class="home">
-  <h1>{{ site.Title }}</h1>
+  <h1>{{ partial "site-title.html" . }}</h1>
   <div class="profile">
     {{- $profile := .Resources.Get "profile.toml" -}}
     {{- $data := dict -}}
@@ -8,11 +8,11 @@
     <div class="prose">
       {{ partial "l10n.html" (dict "page" . "key" "content" "block" true) }}
       <p class="meta">
-        {{- $email := dict "value" site.Params.author.email "source" "hugo.toml" "key" "params.author.email" -}}
+        {{- $email := dict "param" "author.email" "focusable" false -}}
         {{- with (partial "l10n/resolve.html" $email).value -}}<a href="mailto:{{ . }}">{{ partial "l10n.html" $email }}</a>{{- end -}}
         {{- range $data.links -}}
           {{- $url := dict "value" .url "source" "content/profile.toml" "key" "links.url" -}}
-          {{- $name := dict "value" .name "source" "content/profile.toml" "key" "links.name" -}}
+          {{- $name := dict "value" .name "source" "content/profile.toml" "key" "links.name" "focusable" false -}}
           <span class="meta-sep">-</span> <a href="{{ (partial "l10n/resolve.html" $url).value }}">{{ partial "l10n.html" $name }}</a>
         {{- end -}}
       </p>
@@ -33,8 +33,8 @@
         <li class="card">
           <article>
             <p class="meta"><span class="pill">{{ .Section }}</span> <time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
-            <h3><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h3>
-            {{ partial "summary.html" (dict "page" . "truncate" 160) }}
+            <h3><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></h3>
+            {{ partial "summary.html" (dict "page" . "truncate" 160 "focusable" false) }}
           </article>
         </li>
       {{- else -}}

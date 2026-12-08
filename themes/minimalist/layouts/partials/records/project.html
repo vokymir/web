@@ -1,3 +1,2 @@
-{{- $p := . -}}
-{{- $data := partial "record.html" (dict "page" $p "name" "record.toml") -}}
-{{- return $data -}}
+{{- /* Record of one project with language tables resolved. */ -}}
+{{- return (partial "records/load.html" .) -}}

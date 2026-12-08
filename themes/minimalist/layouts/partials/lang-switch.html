@@ -7,10 +7,8 @@
   <ul>
     {{- range hugo.Sites -}}
       {{- $lang := .Language -}}
-      {{- $target := index (where $all "Language.Lang" $lang.Lang) 0 -}}
-      {{- if not $target -}}
-        {{- $target = .Home -}}
-      {{- end -}}
+      {{- $target := .Home -}}
+      {{- with where $all "Language.Lang" $lang.Lang -}}{{- $target = index . 0 -}}{{- end -}}
       <li>
         <a href="{{ $target.RelPermalink }}" lang="{{ $lang.Lang }}" hreflang="{{ $lang.Lang }}"{{ if eq $lang.Lang $current.Language.Lang }} aria-current="true"{{ end }}>{{ upper $lang.Lang }}</a>
       </li>

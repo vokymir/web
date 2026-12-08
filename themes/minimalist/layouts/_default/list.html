@@ -7,8 +7,8 @@
       <li class="card">
         <article>
           {{- if not .Date.IsZero -}}<p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>{{- end -}}
-          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></h2>
-          {{ partial "summary.html" (dict "page" . "truncate" 180) }}
+          <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></h2>
+          {{ partial "summary.html" (dict "page" . "truncate" 180 "focusable" false) }}
         </article>
       </li>
     {{- else -}}

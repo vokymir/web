@@ -141,6 +141,29 @@ def main():
             if src.startswith('/') and not exists_target(src):
                 err(f"{rel}: broken image src {src}")
 
+    # The cascade keeps metadata unpublished and highlight bundles unrendered. Hugo
+    # ignores a theme's cascade, so this fails loudly if it ever stops applying.
+    for leaked in sorted(PUBLIC.rglob('*.toml')):
+        err(f"{leaked.relative_to(PUBLIC).as_posix()}: metadata file was published (cascade not applied?)")
+    for hl in (PUBLIC / 'highlights', PUBLIC / 'cs' / 'highlights'):
+        for child in sorted(hl.iterdir()) if hl.is_dir() else []:
+            if child.is_dir():
+                err(f"{child.relative_to(PUBLIC).as_posix()}/: highlight rendered as a page (cascade not applied?)")
+
+    # Markup that must never reach the output: escaped tags, double-escaped entities,
+    # and fallback markup inside an attribute value.
+    for path in html_files:
+        rel = path.relative_to(PUBLIC).as_posix()
+        text = path.read_text(encoding='utf-8', errors='replace')
+        if 'class="site-header"' not in text and rel != '404.html':
+            continue
+        if re.search(r'&lt;/?(?:th|td|tr|span|div|a|time|ul|li)\b', text):
+            err(f"{rel}: escaped HTML tag in output")
+        if '&amp;amp;' in text:
+            err(f"{rel}: double-escaped '&' in output")
+        if re.search(r'="[^"<>]*<[a-z]', text):
+            err(f"{rel}: HTML inside an attribute value")
+
     # required outputs
     for required in ['index.html', 'cs/index.html', '404.html', 'sitemap.xml', 'robots.txt', 'index.xml']:
         if not (PUBLIC / required).exists():

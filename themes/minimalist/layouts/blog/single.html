@@ -1,7 +1,7 @@
 {{ define "main" }}
 <article>
   <header>
-    {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></p>{{ end -}}
+    {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></p>{{ end -}}
     <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
     <p class="meta"><time datetime="{{ .Date.Format "2006-01-02" }}">{{ .Date.Format "2006-01-02" }}</time></p>
   </header>

@@ -90,3 +90,40 @@ other = "Heavy AI"
 
 [l10n_fallback]
 other = "No translation provided; showing the English text."
+
+[project]
+other = "Project"
+[project_fields]
+other = "Project details"
+[field]
+other = "Field"
+[value]
+other = "Value"
+[none]
+other = "none"
+[color_occupations]
+other = "from occupations"
+[color_neutral]
+other = "default"
+[field_kind]
+other = "Kind"
+[field_start_date]
+other = "Start"
+[field_end_date]
+other = "End"
+[field_languages]
+other = "Languages"
+[field_ai]
+other = "AI usage"
+[field_place]
+other = "Place"
+[field_occupations]
+other = "Occupations"
+[field_apps]
+other = "Apps"
+[field_color]
+other = "Color"
+[field_links]
+other = "Links"
+[field_published]
+other = "Published"

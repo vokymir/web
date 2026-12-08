@@ -1,5 +1,5 @@
-{{- /* Summary paragraph for cards. Input: dict "page" P "truncate" N */ -}}
+{{- /* Summary paragraph for cards. Input: dict "page" P "truncate" N [ "focusable" false ] */ -}}
 {{- $r := partial "l10n/resolve.html" (dict "page" .page "key" "summary") -}}
 {{- if strings.TrimSpace (string $r.value) -}}
-<p>{{ partial "l10n.html" (dict "page" .page "key" "summary" "truncate" .truncate) }}</p>
+<p>{{ partial "l10n.html" (dict "page" .page "key" "summary" "truncate" .truncate "markdown" true "focusable" (ne .focusable false)) }}</p>
 {{- end -}}

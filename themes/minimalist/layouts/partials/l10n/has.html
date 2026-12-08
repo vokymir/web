@@ -1,0 +1,8 @@
+{{- /* true when the value is usable: not nil, not blank, not an empty list or table. */ -}}
+{{- $ok := false -}}
+{{- if or (reflect.IsSlice .) (reflect.IsMap .) -}}
+  {{- $ok = gt (len .) 0 -}}
+{{- else if . -}}
+  {{- $ok = ne (strings.TrimSpace (string .)) "" -}}
+{{- end -}}
+{{- return $ok -}}

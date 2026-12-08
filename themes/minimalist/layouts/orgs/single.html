@@ -1,11 +1,11 @@
 {{ define "main" }}
 {{- $r := partial "records/org.html" . -}}
-{{- $orgColor := default site.Params.neutralOccupationColor $r.color -}}
+{{- $orgColor := default site.Params.neutralOccupationColor (partial "css-color.html" $r.color) -}}
 <article class="entity-color" style="--entity-color: {{ $orgColor | safeCSS }};">
   <header>
     <p class="meta"><a href="{{ (site.GetPage "/orgs").RelPermalink }}">{{ i18n "organizations" }}</a></p>
     <h1>{{ with $r.symbol }}<span class="marker" aria-hidden="true">{{ . }}</span>{{ end }}{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
-    <p class="meta"><span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>
+    {{ if $r.kind }}<p class="meta"><span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span></p>{{ end }}
   </header>
   {{ partial "prose.html" . }}
   {{- with (partial "l10n/resolve.html" (dict "page" . "key" "website")).value }}<p><a href="{{ . }}">{{ i18n "website" }}</a></p>{{ end -}}
@@ -13,8 +13,8 @@
   <h2>{{ i18n "related_occupations" }}</h2>
   <ul>
     {{- $items := partial "records/org-occupations.html" (dict "org" .) -}}
-    {{- range sort $items "Title" -}}
-      <li><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title") }}</a></li>
+    {{- range partial "l10n/sort.html" (dict "pages" $items) -}}
+      <li><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></li>
     {{- else -}}
       <li class="muted">{{ i18n "no_results" }}</li>
     {{- end -}}

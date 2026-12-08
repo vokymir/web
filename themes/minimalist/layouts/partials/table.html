@@ -1,0 +1,48 @@
+{{- /*
+  One table for the whole site: wrapper that scrolls instead of overflowing,
+  a caption, column headers and optional row headers.
+
+  Input: dict
+    head       slice of header cells (omit for a table without header row)
+    rows       slice of rows; a row is a slice of cells
+    caption    optional text
+    label      accessible name of the scroll region (defaults to caption)
+    rowheader  true: the first cell of every row is a row header
+    class      extra classes for <table>
+  A row is a slice of cells, or dict "cells" (append rows as dicts: Hugo cannot
+  append a slice to a slice of slices).
+  A cell is plain text (escaped), HTML from a partial (kept as is), or a
+  dict: "text" or "html", and "align" ("left", "center", "right").
+*/ -}}
+{{- $rowheader := .rowheader -}}
+<div class="table-responsive" role="region" tabindex="0"{{ with default .caption .label }} aria-label="{{ . }}"{{ end }}>
+<table class="table table-sm table-striped align-middle{{ with .class }} {{ . }}{{ end }}">
+  {{- with .caption }}
+  <caption>{{ . }}</caption>
+  {{- end }}
+  {{- with .head }}
+  <thead class="table-light">
+    <tr>
+      {{- range . }}
+      {{- $c := . }}
+      <th scope="col"{{ if reflect.IsMap $c }}{{ with $c.align }} class="text-{{ . }}"{{ end }}{{ end }}>{{ if reflect.IsMap $c }}{{ or $c.html $c.text }}{{ else }}{{ $c }}{{ end }}</th>
+      {{- end }}
+    </tr>
+  </thead>
+  {{- end }}
+  <tbody>
+    {{- range .rows }}
+    <tr>
+      {{- range $i, $c := (cond (reflect.IsMap .) .cells .) }}
+      {{- /* literal tags: html/template escapes a "<" that is followed by an action */ -}}
+      {{- if and $rowheader (eq $i 0) }}
+      <th scope="row"{{ if reflect.IsMap $c }}{{ with $c.align }} class="text-{{ . }}"{{ end }}{{ end }}>{{ if reflect.IsMap $c }}{{ or $c.html $c.text }}{{ else }}{{ $c }}{{ end }}</th>
+      {{- else }}
+      <td{{ if reflect.IsMap $c }}{{ with $c.align }} class="text-{{ . }}"{{ end }}{{ end }}>{{ if reflect.IsMap $c }}{{ or $c.html $c.text }}{{ else }}{{ $c }}{{ end }}</td>
+      {{- end }}
+      {{- end }}
+    </tr>
+    {{- end }}
+  </tbody>
+</table>
+</div>

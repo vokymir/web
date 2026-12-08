@@ -1,0 +1,12 @@
+{{- /* Markdown tables use the site's table partial: same markup, same scrolling. */ -}}
+{{- $head := slice -}}
+{{- range .THead -}}
+  {{- range . -}}{{- $head = $head | append (dict "html" .Text "align" .Alignment) -}}{{- end -}}
+{{- end -}}
+{{- $rows := slice -}}
+{{- range .TBody -}}
+  {{- $row := slice -}}
+  {{- range . -}}{{- $row = $row | append (dict "html" .Text "align" .Alignment) -}}{{- end -}}
+  {{- $rows = $rows | append (dict "cells" $row) -}}
+{{- end -}}
+{{- partial "table.html" (dict "head" $head "rows" $rows) -}}
