@@ -2,7 +2,7 @@ baseURL = 'https://jakubvokoun.eu/'
 title = 'Jakub Vokoun'
 theme = 'minimalist'
 defaultContentLanguage = 'en'
-defaultContentLanguageInSubdir = false
+defaultContentLanguageInSubdir = true
 timeZone = 'Europe/Prague'
 enableGitInfo = true
 
@@ -54,13 +54,4 @@ enableGitInfo = true
     publishResources = false
   [cascade.target]
     kind = "page"
-    path = "{/orgs/**,/occupations/**,/projects/**}"
-
-[[cascade]]
-  [cascade.build]
-    publishResources = false
-    render = "never"
-    list = "local"
-  [cascade.target]
-    kind = "page"
-    path = "/highlights/**"
+    path = "/projects/**"

@@ -4,3 +4,6 @@
 !/wasm/.gitkeep
 /.hugo_build.lock
 .DS_Store
+
+
+missing-translations.md

@@ -1,8 +1,4 @@
 [[links]]
-url = "/downloads/cv.pdf"
-label = "CV"
-
-[[links]]
 page = "/privacy"
 [links.label]
 en = "Privacy"

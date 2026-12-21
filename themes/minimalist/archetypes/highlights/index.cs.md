@@ -1,4 +1,0 @@
-+++
-+++
-
-Jednořádkový popis.

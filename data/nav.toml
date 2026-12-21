@@ -1,8 +1,8 @@
 [[items]]
 page = "/"
 [items.label]
-en = "About"
-cs = "O mně"
+en = "Home"
+cs = "Sakumprásk"
 
 [[items]]
 page = "/blog"
@@ -13,24 +13,6 @@ page = "/projects"
 [items.label]
 en = "Projects"
 cs = "Projekty"
-
-[[items]]
-page = "/history"
-[items.label]
-en = "History"
-cs = "Historie"
-
-[[items]]
-page = "/highlights"
-[items.label]
-en = "Highlights"
-cs = "Cool věci"
-
-[[items]]
-page = "/now"
-[items.label]
-en = "Now"
-cs = "Teď"
 
 [[items]]
 page = "/search"

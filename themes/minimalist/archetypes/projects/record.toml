@@ -1,8 +1,7 @@
 # start_date = YYYY-MM-DD
 # end_date = YYYY-MM-DD # omit while ongoing
 # kind = ""
-languages = []
-occupation_refs = []
+# languages = []
 # place = ""
 # color = ""
 # apps = []

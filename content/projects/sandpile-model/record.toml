@@ -2,7 +2,6 @@ start_date = 2026-01-17
 end_date = 2026-05-25
 kind = "math/programming"
 languages = ["c++"]
-occupation_refs = ["/occupations/bc-student"]
 # place = ""
 color = "#00c700"
 # apps = []

@@ -2,7 +2,6 @@ start_date = 2024-06-03
 # end_date = YYYY-MM-DD # omit while ongoing
 kind = { en = "game", cs = "hra" }
 languages = ["odin", "wasm"]
-occupation_refs = []
 # place = ""
 # color = ""
 apps = ["azimuth"]
