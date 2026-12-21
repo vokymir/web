@@ -5,9 +5,11 @@ Run after the Hugo build. Sources:
   1. rendered text marked by the theme's l10n partial (class l10n-fallback)
   2. content files that exist in the default language but not in another one
   3. theme i18n keys present in the default language but not in another one
-  4. language tables ({ en = "...", cs = "..." }) in any TOML file or front matter
+  4. language tables ({ en = "...", cs = "..." }) in Hugo/translation TOML or front matter
      that lack an entry, or have a blank entry, for a configured language
   5. front matter keys of the default-language file that another language's file lacks
+
+All page information lives in front matter; `data/` and record TOML files are gone.
 """
 import re
 import sys

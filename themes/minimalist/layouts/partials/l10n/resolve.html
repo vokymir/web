@@ -6,12 +6,11 @@
   language: { en = "...", cs = "...", es = "..." }. See l10n/pick.html.
 
   Inputs (pick one mode):
-    page + key   1. record.toml of the page's bundle
-                 2. the page's own front matter (top level or [params]) or body
-                 3. the default-language translation of the page
+    page + key   1. the page's own front matter (top level or [params]) or body
+                 2. the default-language translation of the page
     param        a site param (dotted path allowed, "author.email"), then the
                  default site's param
-    value        any raw value from a data file, front matter or record
+    value        any raw value (caller supplies source/key for the report)
   Optional: source, key (labels used by the missing-translation report).
 */ -}}
 {{- $lang := site.Language.Lang -}}
@@ -25,17 +24,14 @@
 {{- if .page -}}
   {{- $p := .page -}}
   {{- $source = $p.Path -}}
-  {{- with $p.Resources.GetMatch "record.toml" -}}
-    {{- $rec := partial "record.html" (dict "page" $p) -}}
-    {{- if isset $rec $key -}}
-      {{- $cands = $cands | append (dict "raw" (index $rec $key) "src" (printf "%s/record.toml" $p.Path) "other" false) -}}
-    {{- end -}}
-  {{- end -}}
-  {{- $cands = $cands | append (dict "raw" (partial "l10n/get.html" (dict "page" $p "key" $key)) "src" $p.Path "other" (ne (lower $p.Lang) (lower $lang))) -}}
+  {{- with $p.File -}}{{- $source = .Path -}}{{- end -}}
+  {{- $cands = $cands | append (dict "raw" (partial "l10n/get.html" (dict "page" $p "key" $key)) "src" $source "other" (ne (lower $p.Lang) (lower $lang))) -}}
   {{- if ne (lower $p.Lang) (lower $default) -}}
     {{- range $p.AllTranslations -}}
       {{- if eq (lower .Lang) (lower $default) -}}
-        {{- $cands = $cands | append (dict "raw" (partial "l10n/get.html" (dict "page" . "key" $key)) "src" .Path "other" true) -}}
+        {{- $defaultSrc := .Path -}}
+        {{- with .File -}}{{- $defaultSrc = .Path -}}{{- end -}}
+        {{- $cands = $cands | append (dict "raw" (partial "l10n/get.html" (dict "page" . "key" $key)) "src" $defaultSrc "other" true) -}}
       {{- end -}}
     {{- end -}}
   {{- end -}}

@@ -1,10 +1,12 @@
+{{- $nav := partial "home-param.html" "nav" -}}
 <nav class="main-nav" aria-label="Main">
   <ul>
     {{- $current := . -}}
-    {{- range hugo.Data.nav.items -}}
+    {{- range $nav.value.items -}}
       {{- $item := . -}}
-      {{- $ref := (partial "l10n/resolve.html" (dict "value" $item.page "source" "data/nav.toml" "key" "page")).value -}}
-      {{- if not $item.label -}}{{- errorf "data/nav.toml: item %q has no label" $ref -}}{{- end -}}
+      {{- $args := dict "value" $item.page "source" $nav.source "key" "nav.page" -}}
+      {{- $ref := (partial "l10n/resolve.html" $args).value -}}
+      {{- if not $item.label -}}{{- errorf "%s: nav item %q has no label" $nav.source $ref -}}{{- end -}}
       {{- $section := strings.TrimPrefix "/" $ref -}}
       {{- $page := cond (eq $ref "/") site.Home (site.GetPage $ref) -}}
       {{- with $page -}}
@@ -16,7 +18,7 @@
         {{- else if and (ne $section "") (eq $current.Section $section) -}}
           {{- $active = true -}}
         {{- end -}}
-        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ partial "l10n.html" (dict "value" $item.label "source" "data/nav.toml" "key" (printf "label of %s" $ref) "focusable" false) }}</a></li>
+        <li><a href="{{ .RelPermalink }}"{{ if $active }} aria-current="page"{{ end }}>{{ partial "l10n.html" (dict "value" $item.label "source" $nav.source "key" (printf "nav.label %s" $ref) "fallback" $nav.fallback "focusable" false) }}</a></li>
       {{- end -}}
     {{- end -}}
   </ul>

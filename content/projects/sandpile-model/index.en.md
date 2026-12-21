@@ -3,6 +3,35 @@ title = "Sandpile model"
 date = 2026-06-05
 slug = "sandpile-model"
 summary = "Bachelor project on the sandpile-model. Maths & also programming."
+[params]
+start_date = 2026-01-17
+end_date = 2026-05-25
+kind = "math/programming"
+languages = ["c++"]
+color = "#00c700"
+ai = "assisted"
+
+[[params.links]]
+name = "Source code"
+url = "https://github.com/vokymir/kiv-bpr/"
+[[params.links]]
+name = "Download executable"
+url = "https://github.com/vokymir/kiv-bpr/releases/latest"
+[[params.links]]
+name = "Thesis"
+url = "https://github.com/vokymir/kiv-bpr/blob/master/doc/doc.pdf"
+[[params.links]]
+name = "Presentation (CS)"
+url = "https://github.com/vokymir/kiv-bpr/blob/2bd89357cb59e15154c99976f9810716cf3a6b21/doc/svk/prezentace.pdf"
+[[params.links]]
+name = "SVKB FAV 2026 - abstract"
+url = "https://svk.fav.zcu.cz/download/proceedings_svkb_2026.pdf"
+[[params.links]]
+name = "SVKB FAV 2026 - awards"
+url = "https://web.archive.org/web/20261008113929/https://svk.fav.zcu.cz/index.php?language=en&page=results"
+[[params.links]]
+name = "ZF award post"
+url = "https://www.facebook.com/photo/?fbid=1640620698064353&set=pb.100063493166321.-2207520000&locale=cs_CZ"
 +++
 
 Bachelor project on the mathematical sandpile model. I examined the behaviour of

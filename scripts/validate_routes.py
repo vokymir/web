@@ -17,11 +17,6 @@ def err(msg):
     errors.append(msg)
 
 
-def load_toml(path: Path):
-    with path.open('rb') as f:
-        return tomllib.load(f)
-
-
 def norm(route: str) -> str:
     r = route.strip()
     if not r.startswith('/'):
@@ -204,22 +199,24 @@ def main():
             # Hugo itself would usually catch, but be explicit
             err(f"route collision {route}: {', '.join(hugo_sources)}")
 
-    # referenced apps exist
-    for section in ('projects',):
-        base = ROOT / 'content' / section
-        if not base.exists():
+    # referenced apps exist; apps are declared in each project's front matter
+    for md in sorted((ROOT / 'content' / 'projects').glob('*/index.*.md')):
+        text = md.read_text(encoding='utf-8')
+        m = re.match(r'\+\+\+\n(.*?)\+\+\+(?:\n|\Z)', text, re.S)
+        if not m:
             continue
-        for child in sorted(base.iterdir()):
-            if not child.is_dir():
+        try:
+            data = tomllib.loads(m.group(1))
+        except Exception as e:
+            err(f"{md.relative_to(ROOT)}: invalid front matter TOML: {e}")
+            continue
+        for app in (data.get('params', {}).get('apps') or []):
+            if not isinstance(app, str):
                 continue
-            rp = child / 'record.toml'
-            if not rp.exists():
-                continue
-            data = load_toml(rp)
-            for app in data.get('apps', []) or []:
-                app_dir = ROOT / 'wasm' / app
-                if not app_dir.exists() or not (app_dir / 'index.html').exists():
-                    err(f"{rp}: references nonexistent app {app!r} (expected wasm/{app}/index.html)")
+            app_dir = ROOT / 'wasm' / app
+            if not app_dir.exists() or not (app_dir / 'index.html').exists():
+                err(f"{md.relative_to(ROOT)}: references nonexistent app {app!r} "
+                    f"(expected wasm/{app}/index.html)")
 
     if errors:
         print(f"Route validation failed ({len(errors)} errors):", file=sys.stderr)

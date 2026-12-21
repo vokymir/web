@@ -4,83 +4,25 @@ other = "Skip to content"
 other = "Language"
 [latest]
 other = "Latest"
-[all_blog]
-other = "All blog posts"
-[all_projects]
-other = "All projects"
-[read_more]
-other = "Read more"
-[organizations]
-other = "Organizations"
-[occupations]
-other = "Occupations"
-[projects]
-other = "Projects"
-[website]
-other = "Website"
-[links]
-other = "Links"
-[start_date]
-other = "Start"
-[end_date]
-other = "End"
+[no_results]
+other = "No matching items."
 [ongoing]
 other = "ongoing"
-[current]
-other = "currently used"
-[former]
-other = "formerly used"
-[languages_label]
-other = "Languages"
-[kind]
-other = "Kind"
-[place]
-other = "Place"
-[organization]
-other = "Organization"
-[independent_project]
-other = "Independent / personal project"
-[independent_occupation]
-other = "Independent"
-[related_projects]
-other = "Projects"
-[related_occupations]
-other = "Occupations"
 [open_fullscreen]
 other = "Open full-screen app"
 [search_placeholder]
 other = "Search the site..."
 [search_requires_js]
 other = "Search requires JavaScript."
-[filters]
-other = "Filters"
-[filter_year]
-other = "Year"
-[filter_organization]
-other = "Organization"
-[filter_occupation]
-other = "Occupation"
-[filter_language]
-other = "Programming language"
-[clear_filters]
-other = "Clear filters"
-[no_results]
-other = "No matching items."
-[last_updated]
-other = "Last updated"
 [page_not_found]
 other = "Page not found"
 [page_not_found_text]
 other = "The page you requested does not exist."
 [go_home]
 other = "Go to the home page"
-[contact]
-other = "Contact"
-[present]
-other = "present"
+[none]
+other = "none"
 
-[ai_usage]
-other = "AI usage"
 [ai_none]
 other = "No AI used"
 [ai_assisted]
@@ -91,39 +33,19 @@ other = "Heavy AI"
 [l10n_fallback]
 other = "No translation provided; showing the English text."
 
-[project]
-other = "Project"
 [project_fields]
 other = "Project details"
 [field]
 other = "Field"
 [value]
 other = "Value"
-[none]
-other = "none"
-[color_occupations]
-other = "from occupations"
-[color_neutral]
-other = "default"
-[field_kind]
-other = "Kind"
-[field_start_date]
-other = "Start"
-[field_end_date]
-other = "End"
 [field_languages]
 other = "Languages"
 [field_ai]
 other = "AI usage"
-[field_place]
-other = "Place"
-[field_occupations]
-other = "Occupations"
 [field_apps]
 other = "Apps"
 [field_color]
 other = "Color"
 [field_links]
 other = "Links"
-[field_published]
-other = "Published"

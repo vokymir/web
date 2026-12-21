@@ -1,19 +1,17 @@
 {{ define "main" }}
+{{- $profile := partial "home-param.html" "profile" -}}
 <article class="home">
   <h1>{{ partial "site-title.html" . }}</h1>
   <div class="profile">
-    {{- $profile := .Resources.Get "profile.toml" -}}
-    {{- $data := dict -}}
-    {{- with $profile -}}{{- $data = . | transform.Unmarshal -}}{{- end -}}
     <div class="prose">
       {{ partial "l10n.html" (dict "page" . "key" "content" "block" true) }}
       <p class="meta">
         {{- $email := dict "param" "author.email" "focusable" false -}}
         {{- with (partial "l10n/resolve.html" $email).value -}}<a href="mailto:{{ . }}">{{ partial "l10n.html" $email }}</a>{{- end -}}
-        {{- range $data.links -}}
-          {{- $url := dict "value" .url "source" "content/profile.toml" "key" "links.url" -}}
-          {{- $name := dict "value" .name "source" "content/profile.toml" "key" "links.name" "focusable" false -}}
-          <span class="meta-sep">-</span> <a href="{{ (partial "l10n/resolve.html" $url).value }}">{{ partial "l10n.html" $name }}</a>
+        {{- range $profile.value.links -}}
+          {{- $name := partial "l10n.html" (dict "value" .name "source" $profile.source "key" "profile.link" "fallback" $profile.fallback "focusable" false) -}}
+          {{- $url := (partial "l10n/resolve.html" (dict "value" .url "source" $profile.source "key" "profile.url")).value -}}
+          <span class="meta-sep">-</span> <a href="{{ $url }}">{{ $name }}</a>
         {{- end -}}
       </p>
     </div>

@@ -1,7 +1,7 @@
 {{- /*
   Render a language-dependent value. Use anywhere, on any value from any file:
     {{ partial "l10n.html" (dict "page" . "key" "title") }}
-    {{ partial "l10n.html" (dict "value" $item.label "source" "data/nav.toml" "key" "label") }}
+    {{ partial "l10n.html" (dict "value" $item.label "source" $home.File.Path "key" "nav.label") }}
     {{ partial "l10n.html" (dict "param" "author.email") }}
   Options:
     plain      strip HTML
@@ -9,6 +9,7 @@
     markdown   render the text as inline Markdown (needs page)
     block      wrap in <div> instead of <span>
     focusable  false inside links, where the link itself takes focus (default true)
+    fallback   force fallback marking when the value came from another language
   When the default language stands in, the text is dotted-underlined, announces
   the missing translation on hover/focus, and carries data-l10n-* attributes
   that scripts/report_translations.py collects after the build.
@@ -22,7 +23,9 @@
 {{- with .truncate -}}{{- $v = $v | plainify | truncate . -}}{{- end -}}
 {{- $focusable := true -}}
 {{- if isset . "focusable" -}}{{- $focusable = .focusable -}}{{- end -}}
-{{- if and $r.fallback $r.found (ne (strings.TrimSpace (string $v)) "") -}}
+{{- $fallback := $r.fallback -}}
+{{- if isset . "fallback" -}}{{- $fallback = or $fallback .fallback -}}{{- end -}}
+{{- if and $fallback $r.found (ne (strings.TrimSpace (string $v)) "") -}}
   {{- $tip := i18n "l10n_fallback" -}}
   {{- /* literal tags: html/template escapes a "<" that is followed by an action */ -}}
   {{- if .block -}}

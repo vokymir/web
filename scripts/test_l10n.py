@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-KEEP = ['hugo.toml', 'content', 'data', 'themes', 'i18n', 'static', 'wasm', 'assets', 'layouts', 'scripts']
+KEEP = ['hugo.toml', 'content', 'themes', 'i18n', 'static', 'wasm', 'assets', 'layouts', 'scripts']
 failures = []
 
 
@@ -50,27 +50,34 @@ def main():
             src = ROOT / name
             if src.exists():
                 (shutil.copytree if src.is_dir() else shutil.copy)(src, tmp / name)
-        sand = tmp / 'content/projects/sandpile-model/record.toml'
-        azim = tmp / 'content/projects/azimuth/record.toml'
-        web = tmp / 'content/projects/personal-website/record.toml'
+        sand = tmp / 'content/projects/sandpile-model/index.en.md'
+        sand_cs = tmp / 'content/projects/sandpile-model/index.cs.md'
+        azim = tmp / 'content/projects/azimuth/index.en.md'
+        azim_cs = tmp / 'content/projects/azimuth/index.cs.md'
+        web = tmp / 'content/projects/personal-website/index.en.md'
+        web_cs = tmp / 'content/projects/personal-website/index.cs.md'
         edit(sand, 'kind = "math/programming"', 'kind = { en = "math/programming", cs = "hoho", es = "mates" }')
-        edit(azim, 'kind = { en = "game", cs = "hra" }', 'kind = { en = "game" }')
-        edit(web, 'languages = ["TOML", "HTML", "CSS"]', 'languages = ["TOML", { en = "markup", cs = "značkování" }]')
+        edit(sand_cs, 'kind = "matematika/programování"\n', '')
+        edit(azim, 'kind = "game"', 'kind = { en = "game" }')
+        edit(azim_cs, 'kind = "hra"\n', '')
+        edit(web, 'languages = ["HTML", "CSS"]', 'languages = ["HTML", { en = "markup", cs = "značkování" }]')
+        edit(web_cs, 'languages = ["HTML", "CSS"]\n', '')
         edit(tmp / 'hugo.toml', '  description = {', '  title = { en = "Site", cs = "Web" }\n  description = {')
         (tmp / 'content/blog/hello-world/index.en.md').write_text(
             '+++\ndate = 2026-01-02\n[params]\ntitle = { en = "Hello", cs = "Ahoj", es = "Hola" }\n+++\nBody\n', encoding='utf-8')
 
         code, out = hugo(tmp)
-        check('site builds with tables in record, front matter [params], hugo.toml', code == 0, out[-400:])
+        check('site builds with tables in front matter and hugo.toml', code == 0, out[-400:])
         if code == 0:
-            en, cs = page(tmp, 'projects/sandpile-model'), page(tmp, 'cs/projects/pisek')
+            en, cs = page(tmp, 'en/projects/sandpile-model'), page(tmp, 'cs/projects/pisek')
             check('table value in current language (en)', '<span class="pill">math/programming</span>' in en)
             check('table value in current language (cs), extra "es" key ignored', '<span class="pill">hoho</span>' in cs)
             az = page(tmp, 'cs/projects/azimut')
             check('missing language falls back and is marked', 'class="l10n-fallback"' in az
-                  and 'data-l10n-source="/projects/azimuth/record.toml"' in az and 'data-l10n-key="kind"' in az)
+                  and 'data-l10n-source="projects/azimuth/index.' in az and 'data-l10n-key="kind"' in az,
+                  re.findall(r'data-l10n-source="[^"]*"[^>]*', az)[:5])
             check('list element may be a table', 'značkování' in page(tmp, 'cs/projects/osobni-web'))
-            check('title as [params] table (en)', '<h1>Hello</h1>' in page(tmp, 'blog/hello-world'))
+            check('title as [params] table (en)', '<h1>Hello</h1>' in page(tmp, 'en/blog/hello-world'))
             check("a page's own front matter wins over a table in the other file",
                   '<h1>Ahoj, světe</h1>' in page(tmp, 'cs/blog/ahoj-svete'))
             check('site title as table', '<title>Web</title>' in page(tmp, 'cs'))
@@ -81,12 +88,12 @@ def main():
         code, out = validate(tmp)
         check('validator hints "=" instead of ":"', code != 0 and 'uses "=", not ":"' in out, out)
         code, out = hugo(tmp)
-        check('hugo reports invalid TOML with hint', code != 0 and 'Invalid TOML in' in out and "inline table with '='" in out, out[-300:])
+        check('hugo reports invalid TOML in front matter', code != 0 and 'toml' in out.lower(), out[-300:])
         edit(sand, 'kind = {en: "a", cs: "b"}', 'kind = { cs = "b" }')
         code, out = validate(tmp)
         check('validator requires the default language', code != 0 and 'default language' in out, out)
         edit(sand, 'kind = { cs = "b" }', 'kind = "math"')
-        edit(tmp / 'content/projects/azimuth/index.en.md', 'title = "Azimuth"', 'title = { en = "A", cs = "B" }')
+        edit(azim, 'title = "Azimuth"', 'title = { en = "A", cs = "B" }')
         code, out = validate(tmp)
         check('validator rejects a table in a top-level title', code != 0 and 'discards a table' in out, out)
     finally:

@@ -1,0 +1,15 @@
+{{- /*
+  Render one project metadata value through l10n.html, keeping its fallback flag.
+  Input: dict "page" P "field" "<key>" [ "plain" true ] [ "focusable" false ]
+*/ -}}
+{{- $p := .page -}}
+{{- $d := partial "project.html" $p -}}
+{{- $args := dict
+  "value" (index $d.values .field)
+  "source" $p.File.Path
+  "key" .field
+  "fallback" (index $d.fallback .field)
+  "focusable" (ne .focusable false)
+-}}
+{{- if .plain -}}{{- $args = merge $args (dict "plain" true) -}}{{- end -}}
+{{- partial "l10n.html" $args -}}

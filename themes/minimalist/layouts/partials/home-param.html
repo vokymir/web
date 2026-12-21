@@ -1,0 +1,18 @@
+{{- /*
+  One site-wide value from the home page's [params] front matter. Input:
+  {{ partial "home-param.html" "nav" }}
+
+  The current language's home page wins; the default language stands in when
+  that language has no value yet. Returns: value, source, fallback.
+*/ -}}
+{{- $home := site.Home -}}
+{{- $value := index $home.Params . -}}
+{{- $fallback := false -}}
+{{- if not (partial "l10n/has.html" $value) -}}
+  {{- $home = hugo.Sites.Default.Home -}}
+  {{- $value = index $home.Params . -}}
+  {{- $fallback = ne (lower site.Language.Lang) (lower hugo.Sites.Default.Language.Lang) -}}
+{{- end -}}
+{{- $source := $home.File.Path -}}
+{{- if not $source -}}{{- $source = $home.Path -}}{{- end -}}
+{{- return (dict "value" $value "source" $source "fallback" $fallback) -}}

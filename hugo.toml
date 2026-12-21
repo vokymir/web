@@ -38,20 +38,3 @@ enableGitInfo = true
   [[module.mounts]]
     source = "wasm"
     target = "static"
-
-# Build options. They are not set per page (never in front matter) and they
-# belong here, not in the theme: Hugo ignores a theme's cascade.
-# Entity bundles keep their metadata resources (record.toml, profile.toml)
-# unpublished; highlights are only listed, never rendered as pages.
-[[cascade]]
-  [cascade.build]
-    publishResources = false
-  [cascade.target]
-    kind = "home"
-
-[[cascade]]
-  [cascade.build]
-    publishResources = false
-  [cascade.target]
-    kind = "page"
-    path = "/projects/**"

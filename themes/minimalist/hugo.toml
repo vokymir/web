@@ -4,9 +4,6 @@
 [params]
   latestSections = ["blog", "projects"]
   latestCount = 5
-  neutralProjectColor = "#888888"
-  neutralOccupationColor = "#888888"
-  decorativePalette = ["#526b8a", "#917aa9", "#6a8f6b", "#b07a5a", "#7a8ea8"]
 
 [markup]
   [markup.goldmark]
@@ -28,7 +25,3 @@
   section = ["HTML", "RSS"]
   taxonomy = ["HTML"]
   term = ["HTML"]
-
-# Build options (cascade) cannot live in a theme: Hugo does not merge a theme's
-# `cascade` into the site config (verified with `hugo config`). The site's
-# hugo.toml carries them; scripts/validate_source.py fails when they are missing.

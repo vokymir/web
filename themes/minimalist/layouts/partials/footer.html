@@ -1,12 +1,13 @@
+{{- $footer := partial "home-param.html" "footer" -}}
 <div class="footer-links">
   <span>{{ partial "site-title.html" . }}</span>
-  {{- range hugo.Data.footer.links -}}
+  {{- range $footer.value.links -}}
     {{- $item := . -}}
-    {{- $label := partial "l10n.html" (dict "value" $item.label "source" "data/footer.toml" "key" "link label" "focusable" false) -}}
-    {{- $page := (partial "l10n/resolve.html" (dict "value" $item.page "source" "data/footer.toml" "key" "page")).value -}}
-    {{- $url := (partial "l10n/resolve.html" (dict "value" $item.url "source" "data/footer.toml" "key" "url")).value -}}
+    {{- $label := partial "l10n.html" (dict "value" $item.label "source" $footer.source "key" "footer.link" "fallback" $footer.fallback "focusable" false) -}}
+    {{- $page := (partial "l10n/resolve.html" (dict "value" $item.page "source" $footer.source "key" "footer.page")).value -}}
+    {{- $url := (partial "l10n/resolve.html" (dict "value" $item.url "source" $footer.source "key" "footer.url")).value -}}
     {{- if $item.rss -}}
-      {{- with $.OutputFormats.Get "RSS" -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
+      {{- with site.Home.OutputFormats.Get "RSS" -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
     {{- else if $page -}}
       {{- with site.GetPage $page -}}<a href="{{ .RelPermalink }}">{{ $label }}</a>{{- end -}}
     {{- else if $url -}}
@@ -14,11 +15,8 @@
     {{- end -}}
   {{- end -}}
 </div>
-<div class="muted">
-  {{- range $i, $n := hugo.Data.footer.note -}}
-    {{- if $i }} {{ end -}}
-    {{- $label := partial "l10n.html" (dict "value" $n.label "source" "data/footer.toml" "key" "note label" "focusable" false) -}}
-    {{- $url := (partial "l10n/resolve.html" (dict "value" $n.url "source" "data/footer.toml" "key" "url")).value -}}
-    {{- with $url -}}<a href="{{ . }}">{{ $label }}</a>{{- else -}}{{ $label }}{{- end -}}
-  {{- end -}}
-</div>
+{{- with $footer.value.note -}}
+  {{- $label := partial "l10n.html" (dict "value" .label "source" $footer.source "key" "footer.note" "fallback" $footer.fallback "focusable" false) -}}
+  {{- $url := (partial "l10n/resolve.html" (dict "value" .url "source" $footer.source "key" "footer.note.url")).value -}}
+  <div class="muted">{{ if $url }}<a href="{{ $url }}">{{ $label }}</a>{{ else }}{{ $label }}{{ end }}</div>
+{{- end -}}

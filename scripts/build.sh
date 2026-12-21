@@ -9,3 +9,4 @@ python3 scripts/validate_output.py
 python3 scripts/report_translations.py
 ./scripts/build_pagefind.sh
 python3 scripts/validate_output.py
+python3 scripts/test_l10n.py

@@ -1,0 +1,6 @@
+{{- /* YYYY-MM-DD for a front-matter date, a TOML date or Hugo's time.Time. */ -}}
+{{- $t := printf "%T" . -}}
+{{- if or (hasPrefix $t "toml.") (eq $t "string") -}}
+  {{- return (truncate 10 (string .)) -}}
+{{- end -}}
+{{- return (dateFormat "2006-01-02" .) -}}

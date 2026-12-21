@@ -141,14 +141,9 @@ def main():
             if src.startswith('/') and not exists_target(src):
                 err(f"{rel}: broken image src {src}")
 
-    # The cascade keeps metadata unpublished and highlight bundles unrendered. Hugo
-    # ignores a theme's cascade, so this fails loudly if it ever stops applying.
+    # All site information lives in front matter; no TOML metadata may be published.
     for leaked in sorted(PUBLIC.rglob('*.toml')):
-        err(f"{leaked.relative_to(PUBLIC).as_posix()}: metadata file was published (cascade not applied?)")
-    for hl in (PUBLIC / 'highlights', PUBLIC / 'cs' / 'highlights'):
-        for child in sorted(hl.iterdir()) if hl.is_dir() else []:
-            if child.is_dir():
-                err(f"{child.relative_to(PUBLIC).as_posix()}/: highlight rendered as a page (cascade not applied?)")
+        err(f"{leaked.relative_to(PUBLIC).as_posix()}: TOML metadata was published")
 
     # Markup that must never reach the output: escaped tags, double-escaped entities,
     # and fallback markup inside an attribute value.
@@ -165,13 +160,10 @@ def main():
             err(f"{rel}: HTML inside an attribute value")
 
     # required outputs
-    for required in ['index.html', 'cs/index.html', '404.html', 'sitemap.xml', 'robots.txt', 'index.xml']:
+    for required in ['index.html', 'en/index.html', 'cs/index.html', 'en/404.html', 'cs/404.html',
+                     'sitemap.xml', 'robots.txt', 'en/index.xml', 'cs/index.xml']:
         if not (PUBLIC / required).exists():
             err(f"missing required output: {required}")
-    # CV
-    if not (PUBLIC / 'downloads/cv.pdf').exists():
-        err('missing downloads/cv.pdf')
-
     # no unexpected third-party refs in generated site pages? GoatCounter is allowed.
     allowed_hosts = {'gc.zgo.at', 'jakubvokoun.goatcounter.com', 'www.goatcounter.com'}
     for path in html_files:

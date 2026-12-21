@@ -1,0 +1,33 @@
+{{- /* One project metadata field as table-cell HTML. Input: dict "page" P "field" "<key>" */ -}}
+{{- $p := .page -}}
+{{- $d := partial "project.html" $p -}}
+{{- $r := $d.values -}}
+{{- $src := $p.File.Path -}}
+{{- if eq .field "languages" -}}
+  {{- with $r.languages -}}
+    {{- range $i, $l := . -}}
+      {{- if $i }}, {{ end -}}
+      {{- partial "l10n.html" (dict "value" $l "source" $src "key" "languages" "focusable" false) -}}
+    {{- end -}}
+  {{- else -}}{{- partial "none.html" -}}{{- end -}}
+{{- else if eq .field "ai" -}}
+  {{- with $r.ai -}}{{- i18n (printf "ai_%s" .) -}}{{- else -}}{{- partial "none.html" -}}{{- end -}}
+{{- else if eq .field "apps" -}}
+  {{- with $r.apps -}}
+    <ul class="plain-list">{{ range . }}<li><a href="/{{ . }}/">{{ . }}</a></li>{{ end }}</ul>
+  {{- else -}}{{- partial "none.html" -}}{{- end -}}
+{{- else if eq .field "color" -}}
+  {{- with partial "css-color.html" $r.color -}}
+    <span class="swatch" aria-hidden="true" style="--swatch: {{ . | safeCSS }};"></span><code>{{ . }}</code>
+  {{- else -}}{{- partial "none.html" -}}{{- end -}}
+{{- else if eq .field "links" -}}
+  {{- with $r.links -}}
+    <ul class="plain-list">
+      {{- range . -}}
+        <li><a href="{{ (partial "l10n/resolve.html" (dict "value" .url "source" $src "key" "links.url")).value }}">{{ partial "l10n.html" (dict "value" .name "source" $src "key" "links.name" "focusable" false) }}</a></li>
+      {{- end -}}
+    </ul>
+  {{- else -}}{{- partial "none.html" -}}{{- end -}}
+{{- else -}}
+  {{- errorf "project-field.html: unknown field %q" .field -}}
+{{- end -}}

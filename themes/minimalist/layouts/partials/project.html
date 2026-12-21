@@ -1,0 +1,19 @@
+{{- /*
+  One project's structured metadata, read from [params] in its own front matter.
+  A value missing from the current translation falls back to the default
+  language; the fallback flag lets l10n.html mark it. Input: project page.
+*/ -}}
+{{- $p := . -}}
+{{- $v := newScratch -}}
+{{- $fb := newScratch -}}
+{{- $v.Set "values" (dict) -}}
+{{- $fb.Set "flags" (dict) -}}
+{{- range slice "start_date" "end_date" "kind" "languages" "ai" "color" "apps" "links" -}}
+  {{- $key := . -}}
+  {{- $r := partial "l10n/resolve.html" (dict "page" $p "key" $key) -}}
+  {{- if $r.found -}}
+    {{- $v.SetInMap "values" $key $r.value -}}
+    {{- $fb.SetInMap "flags" $key $r.fallback -}}
+  {{- end -}}
+{{- end -}}
+{{- return (dict "values" ($v.Get "values") "fallback" ($fb.Get "flags")) -}}

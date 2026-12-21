@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Validate source files: TOML syntax, record schemas, language tables, build options.
+"""Validate source files: TOML syntax, language tables and page front matter.
 
-Any value in any TOML file or front matter may be a plain value or a language
-table: { en = "...", cs = "...", es = "..." }. Rules:
+All site information lives in `.md` front matter. TOML is only used for Hugo
+configuration, translations and the WASM lock file. Any front-matter value may
+be plain or a language table: { en = "...", cs = "...", es = "..." }. Rules:
   - keys are language codes; the default language is required
   - languages the site does not use (es) are allowed and ignored
   - a blank entry means "not translated yet" and falls back to the default
@@ -28,12 +29,27 @@ HEX_COLOR = re.compile(r'^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$')
 SLUG = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
 
 # Keys Hugo reads itself. A language table in one of these is lost by Hugo
-# (title, summary, description) or cannot work (the others): see README of l10n.
+# (title, summary, description) or cannot work (the others): use [params].
 HUGO_RESERVED = {'title', 'linktitle', 'summary', 'description', 'slug', 'url', 'date', 'lastmod',
                  'publishdate', 'expirydate', 'draft', 'weight', 'aliases', 'translationkey',
                  'type', 'layout', 'build', 'cascade', 'outputs', 'keywords', 'headless'}
-# Hugo keys that legitimately differ per translation file and are not "repetition".
-HUGO_PER_FILE = {'date', 'lastmod', 'publishdate', 'expirydate', 'draft'}
+
+# Structured metadata of a project, stored under [params] in its own .md files.
+PROJECT_SCHEMA = {
+    'start_date': (lambda p, f, v: None if isinstance(v, (dt.date, dt.datetime))
+                   else err(f"{p}: {f} must be a TOML date (YYYY-MM-DD)"), True),
+    'end_date': (lambda p, f, v: None if isinstance(v, (dt.date, dt.datetime))
+                 else err(f"{p}: {f} must be a TOML date (YYYY-MM-DD)"), False),
+    'kind': (lambda p, f, v: None if isinstance(v, str) and v.strip()
+             else err(f"{p}: {f} must be a non-empty string"), False),
+    'languages': (lambda p, f, v: check_str_list(p, f, v), False),
+    'ai': (lambda p, f, v: None if v in ('none', 'assisted', 'heavy')
+           else err(f"{p}: {f} must be one of ['none', 'assisted', 'heavy']"), False),
+    'color': (lambda p, f, v: check_color(p, f, v), False),
+    'apps': (lambda p, f, v: check_slug_list(p, f, v), False),
+    'links': (lambda p, f, v: check_links(p, f, v), False),
+}
+LEGACY_PROJECT_PARAMS = {'occupation_refs', 'organization_ref', 'place', 'pride', 'difficulty', 'record'}
 
 
 def err(msg):
@@ -146,23 +162,6 @@ def check_date(path, field, value):
         err(f"{path}: {field} must be a TOML date (YYYY-MM-DD)")
 
 
-def check_symbol(path, field, value):
-    if not isinstance(value, str) or not value.strip():
-        err(f"{path}: {field} must be a non-empty string")
-
-
-def check_ref(prefix):
-    def check(path, field, value):
-        if not isinstance(value, str) or not value.startswith(prefix):
-            err(f"{path}: {field} must be {prefix}<slug>")
-    return check
-
-
-def check_ai(path, field, value):
-    if value not in ('none', 'assisted', 'heavy'):
-        err(f"{path}: {field} must be one of ['assisted', 'heavy', 'none']")
-
-
 def check_str_list(path, field, value):
     if not isinstance(value, list) or not all(isinstance(x, (str, dict)) for x in value):
         err(f"{path}: {field} must be a list of strings (an element may be a language table)")
@@ -182,21 +181,6 @@ def check_slug_list(path, field, value):
             err(f"{path}: invalid slug {a!r} in {field}")
 
 
-def check_ref_list(prefix):
-    def check(path, field, value):
-        if not isinstance(value, list):
-            err(f"{path}: {field} must be a list")
-            return
-        seen = set()
-        for r in value:
-            if not isinstance(r, str) or not r.startswith(prefix):
-                err(f"{path}: invalid ref {r!r} in {field}")
-            if r in seen:
-                err(f"{path}: duplicate ref {r!r} in {field}")
-            seen.add(r)
-    return check
-
-
 def check_links(path, field, value):
     if not isinstance(value, list):
         err(f"{path}: {field} must be a list")
@@ -205,53 +189,25 @@ def check_links(path, field, value):
         if not isinstance(link, dict):
             err(f"{path}: {field}[{i}] must be a table")
             continue
-        for key in set(link) - {'name', 'url'}:
+        for key in set(link) - {'name', 'url', 'label', 'page', 'rss'}:
             err(f"{path}: {field}[{i}] has unknown key {key!r}")
-        if 'name' not in link or 'url' not in link:
-            err(f"{path}: {field}[{i}] needs name and url")
+        if 'name' not in link and 'label' not in link:
+            err(f"{path}: {field}[{i}] needs name or label")
             continue
-        localized(path, f"{field}[{i}].name", link['name'], check_text)
-        localized(path, f"{field}[{i}].url", link['url'], check_http)
-
-
-def check_record(path, data, schema, forbidden=()):
-    """schema: field -> (checker, required). Every field may be a language table."""
-    for field, (check, required) in schema.items():
-        if field in data:
-            localized(path, field, data[field], check)
-        elif required:
-            err(f"{path}: missing {field}")
-    for field in data:
-        if field in forbidden:
-            err(f"{path}: {field} was removed; delete it")
-        elif field not in schema:
-            unknown.add(f"{path}: {field}")
-    ordered(path, data, 'start_date', 'end_date')
-    ordered(path, data, 'active_from', 'active_until')
+        if 'url' not in link and 'page' not in link and not link.get('rss'):
+            err(f"{path}: {field}[{i}] needs url, page or rss")
+            continue
+        localized(path, f"{field}[{i}].name", link.get('name', link.get('label')), check_text)
+        if 'url' in link:
+            localized(path, f"{field}[{i}].url", link['url'], check_http)
+        if 'page' in link and not (isinstance(link['page'], str) and link['page'].startswith('/')):
+            err(f"{path}: {field}[{i}].page must start with '/'")
 
 
 def ordered(path, data, first, last):
     a, b = data.get(first), data.get(last)
     if isinstance(a, (dt.date, dt.datetime)) and isinstance(b, (dt.date, dt.datetime)) and b < a:
         err(f"{path}: {last} is before {first}")
-
-
-SCHEMAS = {
-    'orgs': {'kind': (check_text, True), 'website': (check_http, False), 'color': (check_color, False),
-             'symbol': (check_symbol, False)},
-    'occupations': {'kind': (check_text, True), 'organization_ref': (check_ref('/orgs/'), False),
-                    'start_date': (check_date, True), 'end_date': (check_date, False),
-                    'color': (check_color, False), 'symbol': (check_symbol, False)},
-    'projects': {'start_date': (check_date, True), 'end_date': (check_date, False),
-                 'kind': (check_text, False), 'languages': (check_str_list, False),
-                 'occupation_refs': (check_ref_list('/occupations/'), False), 'place': (check_text, False),
-                 'color': (check_color, False), 'ai': (check_ai, False), 'apps': (check_slug_list, False),
-                 'links': (check_links, False)},
-    'highlights': {'title': (check_text, False), 'link': (check_http, False), 'kind': (check_text, True),
-                   'active_from': (check_date, True), 'active_until': (check_date, False),
-                   'draft': (lambda p, f, v: None if isinstance(v, bool) else err(f"{p}: {f} must be true or false"), False)},
-}
-FORBIDDEN = {'projects': ('pride', 'difficulty')}
 
 
 def front_matter(md: Path):
@@ -286,110 +242,99 @@ def check_tables_everywhere(path, data):
     walk(data, '')
 
 
-def bundle_key(md):
-    return md.parent
+def params_of(path, data, label, required):
+    """The [params] table of a page; the only place for custom front-matter fields."""
+    params = data.get('params', {})
+    if not isinstance(params, dict):
+        err(f"{label}: [params] must be a table")
+        return {}
+    if required and not params and not data.get('draft'):
+        err(f"{label}: missing [params]; structured metadata belongs here")
+    return params
+
+
+def check_project(path, data, required):
+    label = rel(path)
+    params = params_of(path, data, label, required)
+    if data.get('draft'):
+        return  # archetypes and work in progress may hold placeholders
+    for field, (check, needed) in PROJECT_SCHEMA.items():
+        if field in params:
+            localized(label, f"params.{field}", params[field], check)
+        elif needed and required and not data.get('draft'):
+            err(f"{label}: missing params.{field}")
+    for field in params:
+        if field in LEGACY_PROJECT_PARAMS:
+            err(f"{label}: params.{field} was removed; keep project facts in this file only")
+        elif field not in PROJECT_SCHEMA:
+            unknown.add(f"{label}: params.{field}")
+    ordered(label, params, 'start_date', 'end_date')
+
+
+def check_home(path, data, required):
+    label = rel(path)
+    params = params_of(path, data, label, required)
+    if not params:
+        return
+    if 'nav' not in params or not isinstance(params['nav'], dict):
+        if required:
+            err(f"{label}: missing [params.nav] with [[params.nav.items]]")
+    else:
+        items = params['nav'].get('items')
+        if not isinstance(items, list) or not items:
+            err(f"{label}: params.nav.items must be a non-empty list")
+        else:
+            check_links(label, 'params.nav.items', [{**i, 'name': i.get('label')} for i in items
+                                                     if isinstance(i, dict)])
+    if 'footer' not in params or not isinstance(params['footer'], dict):
+        if required:
+            err(f"{label}: missing [params.footer]")
+    else:
+        footer = params['footer']
+        if not isinstance(footer.get('links'), list):
+            err(f"{label}: params.footer.links must be a list")
+        else:
+            check_links(label, 'params.footer.links', footer['links'])
+        note = footer.get('note')
+        if not isinstance(note, dict) or 'label' not in note or 'url' not in note:
+            err(f"{label}: [params.footer.note] needs label and url")
+    if 'profile' not in params or not isinstance(params['profile'], dict):
+        if required:
+            err(f"{label}: missing [params.profile]")
+    else:
+        links = params['profile'].get('links')
+        if not isinstance(links, list):
+            err(f"{label}: params.profile.links must be a list")
+        else:
+            check_links(label, 'params.profile.links', links)
 
 
 def check_front_matter():
-    bundles = {}
-    for md in sorted(ROOT.joinpath('content').rglob('*.md')):
+    for md in sorted((ROOT / 'content').rglob('*.md')):
         parsed = front_matter(md)
         if parsed is None:
             continue
         data, raw = parsed
         label = rel(md)
         if 'build' in data and 'build-exception' not in raw:
-            err(f"{label}: build options belong in the site cascade (hugo.toml); "
+            err(f"{label}: build options belong in the theme config; "
                 "keep one here only with a '# build-exception: <reason>' comment")
         for key, value in data.items():
             if key.lower() in HUGO_RESERVED and isinstance(value, dict):
                 err(f"{label}: Hugo discards a table in top-level {key!r}. "
-                    f"Put it under [params] ({key} = {{ en = \"...\", cs = \"...\" }}) or in record.toml")
+                    f"Put it under [params] ({key} = {{ en = \"...\", cs = \"...\" }})")
         check_tables_everywhere(label, data)
-        bundles.setdefault(md.parent, {})[md.name] = data
+        required = md.name.endswith(f'.{DEFAULT}.md')
+        if md.parent.parent == ROOT / 'content' / 'projects':
+            check_project(md, data, required)
+        if md.parent == ROOT / 'content' and md.name.startswith('_index.'):
+            check_home(md, data, required)
 
-    for folder, files in bundles.items():
-        record = folder / 'record.toml'
-        if record.exists():
-            rec = parse_toml(record.read_text(encoding='utf-8'), rel(record)) or {}
-            for name, data in files.items():
-                clash = (set(data) | set(data.get('params', {}))) & set(rec) - HUGO_PER_FILE
-                for key in sorted(clash):
-                    err(f"{rel(folder / name)}: {key!r} is also in record.toml; keep it in one place only")
-        if len(files) < 2:
-            continue
-        slugs = [d.get('slug') for d in files.values()]
-        if all(isinstance(s, str) for s in slugs) and len(set(slugs)) == 1:
-            err(f"{rel(folder)}: identical slug in every translation; name the folder after it and drop slug")
-        if record.exists():
-            keys = set.intersection(*(set(d) for d in files.values())) - HUGO_PER_FILE - {'slug', 'params'}
-            for key in sorted(keys):
-                values = {repr(d[key]) for d in files.values()}
-                if len(values) == 1:
-                    err(f"{rel(folder)}: {key!r} is identical in every translation; move it to record.toml")
-
-
-def check_cascade():
-    """Hugo does not merge a theme's cascade, so the site must carry the build options."""
-    cascade = CFG.get('cascade', [])
-    def has(path_part, **expect):
-        for c in cascade:
-            target = c.get('target', {})
-            if path_part in str(target.get('path', '')) or (path_part == 'home' and target.get('kind') == 'home'):
-                build = c.get('build', {})
-                if all(build.get(k) == v for k, v in expect.items()):
-                    return True
-        return False
-    for part, expect in (('home', {'publishResources': False}),
-                         ('/projects/**', {'publishResources': False}),
-                         ('/highlights/**', {'publishResources': False, 'render': 'never', 'list': 'local'})):
-        if not has(part, **expect):
-            err(f"hugo.toml: missing [[cascade]] for {part} with {expect}. "
-                "It must be in the site's hugo.toml; Hugo ignores a theme's cascade")
-
-
-def main():
-    for path in sorted(ROOT.rglob('*.toml')):
-        parts = set(path.relative_to(ROOT).parts)
-        if parts & {'public', 'node_modules', '.git', 'archetypes', '.cache', '.npm', '.local', '.config', '.npm-global'}:
-            continue
-        data = load_toml(path)
-        if data is None:
-            continue
-        r = path.relative_to(ROOT)
-        label = rel(path)
-        check_tables_everywhere(label, data)
-        section = r.parts[1] if r.parts[0] == 'content' and len(r.parts) == 4 and r.name == 'record.toml' else None
-        if section in SCHEMAS:
-            check_record(label, data, SCHEMAS[section], FORBIDDEN.get(section, ()))
-        elif r.name == 'wasm-lock.toml':
-            check_lock(label, data)
-
-    for section in ('orgs', 'occupations', 'projects', 'highlights'):
-        sec = ROOT / 'content' / section
-        if not sec.exists():
-            continue
-        for child in sorted(p for p in sec.iterdir() if p.is_dir()):
-            if not (child / 'record.toml').exists():
-                err(f"{rel(child)}: missing record.toml")
-            if not list(child.glob('index.*.md')):
-                err(f"{rel(child)}: missing index.<lang>.md")
-
-    check_front_matter()
-    check_cascade()
-
-    if unknown:
-        print("Note: fields no layout reads (typo?): " + ", ".join(sorted(unknown)))
-    if notes:
-        print(f"Note: language tables mention {sorted(notes)}, which hugo.toml does not configure. "
-              "They are ignored until the language is added.")
-    if errors:
-        print(f"Source validation failed ({len(errors)} errors):", file=sys.stderr)
-        for e in errors:
-            print(f" - {e}", file=sys.stderr)
-        return 1
-    print("Source validation OK")
-    return 0
+    projects = ROOT / 'content' / 'projects'
+    if projects.exists():
+        for child in sorted(p for p in projects.iterdir() if p.is_dir()):
+            if not (child / f'index.{DEFAULT}.md').exists():
+                err(f"{rel(child)}: missing index.{DEFAULT}.md")
 
 
 def check_lock(path, data):
@@ -410,10 +355,42 @@ def check_lock(path, data):
             if not SLUG.match(slug):
                 err(f"{path}: apps[{i}] invalid slug {slug!r}")
             if slug in seen:
-                err(f"{path}: duplicate app slug {slug!r}")
+                err(f"{path}: apps[{i}] duplicate app slug {slug!r}")
             seen.add(slug)
         if isinstance(app.get('sha256'), str) and not re.match(r'^[a-fA-F0-9]{64}$', app['sha256']):
             err(f"{path}: apps[{i}] sha256 must be 64 hex chars")
+
+
+def main():
+    for path in sorted(ROOT.rglob('*.toml')):
+        parts = set(path.relative_to(ROOT).parts)
+        if parts & {'public', 'node_modules', '.git', 'resources', 'wasm', 'archetypes',
+                    '.cache', '.npm', '.local', '.config', '.npm-global'}:
+            continue
+        label = rel(path)
+        if parts & {'data'} or path.name in {'record.toml', 'profile.toml'}:
+            err(f"{label}: data files are gone; put the information in a page's .md front matter")
+        data = load_toml(path)
+        if data is None:
+            continue
+        check_tables_everywhere(label, data)
+        if path.name == 'wasm-lock.toml':
+            check_lock(label, data)
+
+    check_front_matter()
+
+    if unknown:
+        print("Note: fields no layout reads (typo?): " + ", ".join(sorted(unknown)))
+    if notes:
+        print(f"Note: language tables mention {sorted(notes)}, which hugo.toml does not configure. "
+              "They are ignored until the language is added.")
+    if errors:
+        print(f"Source validation failed ({len(errors)} errors):", file=sys.stderr)
+        for e in errors:
+            print(f" - {e}", file=sys.stderr)
+        return 1
+    print("Source validation OK")
+    return 0
 
 
 if __name__ == '__main__':

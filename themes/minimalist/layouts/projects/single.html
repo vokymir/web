@@ -1,28 +1,29 @@
 {{ define "main" }}
-{{- $r := partial "records/project.html" . -}}
-{{- $s := partial "records/project-style.html" . -}}
-<article class="{{ $s.class }}" style="{{ $s.style | safeCSS }}">
+{{- $d := partial "project.html" . -}}
+{{- $r := $d.values -}}
+{{- $color := partial "css-color.html" $r.color -}}
+<article class="project{{ with $color }} entity-color{{ end }}"{{ with $color }} style="--entity-color: {{ . | safeCSS }};"{{ end }}>
   <header>
     {{- with .CurrentSection }}<p class="meta"><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></p>{{ end -}}
     <h1>{{ partial "l10n.html" (dict "page" . "key" "title") }}</h1>
     <p class="meta">
-      {{- if $r.kind }}<span class="pill">{{ partial "l10n.html" (dict "page" . "key" "kind") }}</span> {{ end -}}
-      <time datetime="{{ $r.start_date }}">{{ $r.start_date }}</time>
-      {{- with $r.end_date }} – <time datetime="{{ . }}">{{ . }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end -}}
+      {{- with $r.kind }}<span class="pill">{{ partial "project-value.html" (dict "page" $ "field" "kind") }}</span> {{ end -}}
+      {{- with $r.start_date }}{{ $d := partial "date.html" . }}<time datetime="{{ $d }}">{{ $d }}</time>{{ end -}}
+      {{- with $r.end_date }}{{ $d := partial "date.html" . }} – <time datetime="{{ $d }}">{{ $d }}</time>{{ else }} – {{ i18n "ongoing" }}{{ end -}}
     </p>
   </header>
+
   {{ partial "prose.html" . }}
 
-  {{- $page := . -}}
-  {{- $rows := slice -}}
-  {{- range partial "records/project-fields.html" -}}
-    {{- $row := slice -}}
-    {{- $row = $row | append (i18n (printf "field_%s" .)) -}}
-    {{- $row = $row | append (partial "records/project-field.html" (dict "page" $page "field" .)) -}}
-    {{- $rows = $rows | append (dict "cells" $row) -}}
-  {{- end -}}
-  <h2>{{ i18n "project_fields" }}</h2>
-  {{ partial "table.html" (dict "head" (slice (i18n "field") (i18n "value")) "rows" $rows "rowheader" true "class" "table-fields" "label" (i18n "project_fields")) }}
+  <section aria-labelledby="project-facts-heading">
+    <h2 id="project-facts-heading">{{ i18n "project_fields" }}</h2>
+    {{- $rows := slice -}}
+    {{- range slice "languages" "ai" "apps" "color" "links" -}}
+      {{- $row := slice (i18n (printf "field_%s" .)) (partial "project-field.html" (dict "page" $ "field" .)) -}}
+      {{- $rows = $rows | append (dict "cells" $row) -}}
+    {{- end -}}
+    {{ partial "table.html" (dict "head" (slice (i18n "field") (i18n "value")) "rows" $rows "rowheader" true "class" "table-fields" "label" (i18n "project_fields")) }}
+  </section>
 
   {{- range (default (slice) $r.apps) -}}
     {{- partial "wasm-embed.html" (dict "app" . "title" .) -}}

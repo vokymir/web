@@ -4,83 +4,25 @@ other = "Přeskočit na obsah"
 other = "Jazyk"
 [latest]
 other = "Nejnovější"
-[all_blog]
-other = "Všechny příspěvky"
-[all_projects]
-other = "Všechny projekty"
-[read_more]
-other = "Číst dál"
-[organizations]
-other = "Organizace"
-[occupations]
-other = "Aktivity"
-[projects]
-other = "Projekty"
-[website]
-other = "Web"
-[links]
-other = "Odkazy"
-[start_date]
-other = "Začátek"
-[end_date]
-other = "Konec"
+[no_results]
+other = "Žádné odpovídající položky."
 [ongoing]
 other = "probíhá"
-[current]
-other = "používám nyní"
-[former]
-other = "dříve"
-[languages_label]
-other = "Jazyky"
-[kind]
-other = "Druh"
-[place]
-other = "Místo"
-[organization]
-other = "Organizace"
-[independent_project]
-other = "Nezávislý / osobní projekt"
-[independent_occupation]
-other = "Nezávislé"
-[related_projects]
-other = "Projekty"
-[related_occupations]
-other = "Aktivity"
 [open_fullscreen]
 other = "Otevřít aplikaci na celou obrazovku"
 [search_placeholder]
 other = "Hledat na webu..."
 [search_requires_js]
 other = "Hledání vyžaduje JavaScript."
-[filters]
-other = "Filtry"
-[filter_year]
-other = "Rok"
-[filter_organization]
-other = "Organizace"
-[filter_occupation]
-other = "Aktivita"
-[filter_language]
-other = "Programovací jazyk"
-[clear_filters]
-other = "Zrušit filtry"
-[no_results]
-other = "Žádné odpovídající položky."
-[last_updated]
-other = "Naposledy aktualizováno"
 [page_not_found]
 other = "Stránka nenalezena"
 [page_not_found_text]
 other = "Požadovaná stránka neexistuje."
 [go_home]
 other = "Přejít na úvodní stránku"
-[contact]
-other = "Kontakt"
-[present]
-other = "současnost"
+[none]
+other = "žádné"
 
-[ai_usage]
-other = "Použití AI"
 [ai_none]
 other = "Bez AI"
 [ai_assisted]
@@ -91,39 +33,19 @@ other = "Hodně AI"
 [l10n_fallback]
 other = "Překlad není k dispozici; zobrazen anglický text."
 
-[project]
-other = "Projekt"
 [project_fields]
 other = "Údaje o projektu"
 [field]
 other = "Pole"
 [value]
 other = "Hodnota"
-[none]
-other = "žádné"
-[color_occupations]
-other = "podle aktivit"
-[color_neutral]
-other = "výchozí"
-[field_kind]
-other = "Druh"
-[field_start_date]
-other = "Začátek"
-[field_end_date]
-other = "Konec"
 [field_languages]
 other = "Jazyky"
 [field_ai]
 other = "Použití AI"
-[field_place]
-other = "Místo"
-[field_occupations]
-other = "Aktivity"
 [field_apps]
 other = "Aplikace"
 [field_color]
 other = "Barva"
 [field_links]
 other = "Odkazy"
-[field_published]
-other = "Publikováno"
