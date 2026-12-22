@@ -48,6 +48,9 @@ jobs:
       - name: Build
         run: hugo --printPathWarnings --panicOnWarning --cleanDestinationDir
 
+      - name: Root 404 page
+        run: cp public/en/404.html public/404.html
+
       - name: Validate output
         run: python3 scripts/validate_output.py
 
