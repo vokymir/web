@@ -1,0 +1,32 @@
+[skip_to_content]
+other = "pasar a pagina"
+[language_switch]
+other = "languago"
+[latest]
+other = "mas reciente"
+[no_results]
+other = "nada resultado"
+[ongoing]
+other = "hoy"
+[open_fullscreen]
+other = "app grande pagina"
+[search_placeholder]
+other = "encontrar del web"
+[search_requires_js]
+other = "encontrar requerir javascript"
+[page_not_found]
+other = "hay no pagina"
+[page_not_found_text]
+other = "hay no requerir pagina"
+[go_home]
+other = "voy de la casa"
+
+[l10n_fallback]
+other = "no diccionario - lee no espaňol"
+
+[project_fields]
+other = "detailos"
+[field]
+other = "que"
+[value]
+other = "esto"
