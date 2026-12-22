@@ -1,19 +1,21 @@
 +++
-title = "Personal website"
-date = 2026-01-03
+title = "personal website"
+date = 2026-12-22
 slug = "personal-website"
-summary = "This website, built with Hugo."
+summary = "this website, built with hugo"
 [params]
 start_date = 2026-01-01
-kind = "personal project"
-languages = ["HTML", "CSS"]
+end_date = 2026-12-22
+kind = "free timer"
 
 [[params.details]]
-field = "Languages"
-value = "HTML, CSS"
+field = "languages"
+value = "hugo, html, css, js, toml, python"
 [[params.details]]
-field = "Source"
+field = "source"
 value = "[github.com/jakubvokoun/personal_website](https://github.com/jakubvokoun/personal_website)"
 +++
 
-A minimal, static personal website built with Hugo. Content and structured metadata live close together, and the site is designed to stay easy to maintain.
+A great deal about this is written in the [CS](/cs/projects/osobni-web) version.
+
+This is just a _lazy entry_ :D .
