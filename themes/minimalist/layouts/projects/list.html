@@ -18,9 +18,7 @@
           </p>
           <h2><a href="{{ .RelPermalink }}">{{ partial "l10n.html" (dict "page" . "key" "title" "focusable" false) }}</a></h2>
           {{ partial "summary.html" (dict "page" . "truncate" 220 "focusable" false) }}
-          {{- with $r.languages }}<p class="meta">
-            {{- range $i, $l := . }}{{ if $i }}, {{ end }}{{ partial "l10n.html" (dict "value" $l "source" $proj.File.Path "key" "languages" "focusable" false) }}{{ end -}}
-          </p>{{ end -}}
+          {{- with partial "project-languages.html" $proj }}<p class="meta">{{ . }}</p>{{ end -}}
         </article>
       </li>
     {{- else -}}

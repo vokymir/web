@@ -67,10 +67,10 @@ summary = "Summary"
 [params]
 start_date = 2024-06-03
 kind = { en = "game", cs = "hoho", es = "mates" }
-languages = ["HTML", { en = "markup", cs = "značkování" }]
 
 [[params.details]]
 field = "Languages"
+key = "languages"
 value = { en = "English value", cs = "Czech value" }
 +++
 Body
@@ -147,7 +147,10 @@ Hola.
             check('table value in current language (en)', '<span class="pill">game</span>' in en)
             check('table value in current language (cs), extra "es" key ignored',
                   '<span class="pill">hoho</span>' in cs)
-            check('list element may be a table', 'značkování' in page(tmp, 'cs/projekty'))
+            check('languages detail row appears in the projects list',
+                  'English value' in page(tmp, 'en/projects')
+                  and 'Czech value' in page(tmp, 'cs/projekty')
+                  and 'značkování' not in page(tmp, 'cs/projekty'))
             check('localized section slug applies to descendants and nav/translations',
                   'href="/cs/projekty/"' in cs
                   and 'hreflang="en" href="https://jakubvokoun.eu/en/projects/azimuth/"' in cs
@@ -184,6 +187,10 @@ Hola.
         edit(azim, 'title = "Azimuth"', 'title = { en = "A", cs = "B" }')
         code, out = validate(tmp)
         check('validator rejects a table in a top-level title', code != 0 and 'discards a table' in out, out)
+        edit(azim, 'title = { en = "A", cs = "B" }', 'title = "Azimuth"')
+        edit(azim, 'kind = "game"', 'kind = "game"\nlanguages = ["HTML"]')
+        code, out = validate(tmp)
+        check('validator rejects legacy [params].languages', code != 0 and 'languages' in out, out)
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     print('\n%d failed' % len(failures) if failures else '\nall passed')

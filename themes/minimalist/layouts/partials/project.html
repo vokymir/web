@@ -8,7 +8,7 @@
 {{- $fb := newScratch -}}
 {{- $v.Set "values" (dict) -}}
 {{- $fb.Set "flags" (dict) -}}
-{{- range slice "start_date" "end_date" "kind" "languages" "color" "apps" "details" -}}
+{{- range slice "start_date" "end_date" "kind" "color" "apps" "details" -}}
   {{- $key := . -}}
   {{- $r := partial "l10n/resolve.html" (dict "page" $p "key" $key) -}}
   {{- if $r.found -}}

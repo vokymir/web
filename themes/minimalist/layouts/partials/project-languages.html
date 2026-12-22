@@ -1,0 +1,20 @@
+{{- /*
+  Value of the project's details row marked `key = "languages"`, if any.
+  Returns rendered inline HTML, or "" when the project has no such row.
+  Input: project page.
+*/ -}}
+{{- $p := . -}}
+{{- $d := partial "project.html" $p -}}
+{{- $src := $p.File.Path -}}
+{{- $arrayFallback := index $d.fallback "details" -}}
+{{- $v := "" -}}
+{{- range ($d.values.details | default (slice)) -}}
+  {{- $item := . -}}
+  {{- if eq $item.key "languages" -}}
+    {{- $r := partial "l10n/resolve.html" (dict "value" $item.value "source" $src "key" "details.value") -}}
+    {{- if and $r.found (ne (strings.TrimSpace (string $r.value)) "") -}}
+      {{- $v = partial "l10n.html" (dict "value" $item.value "source" $src "key" "details.value" "page" $p "markdown" true "focusable" false "fallback" (or $arrayFallback $r.fallback)) -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+{{- return $v -}}

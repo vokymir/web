@@ -42,13 +42,12 @@ PROJECT_SCHEMA = {
                  else err(f"{p}: {f} must be a TOML date (YYYY-MM-DD)"), False),
     'kind': (lambda p, f, v: None if isinstance(v, str) and v.strip()
              else err(f"{p}: {f} must be a non-empty string"), False),
-    'languages': (lambda p, f, v: check_str_list(p, f, v), False),
     'color': (lambda p, f, v: check_color(p, f, v), False),
     'apps': (lambda p, f, v: check_slug_list(p, f, v), False),
     'details': (lambda p, f, v: check_details(p, f, v), False),
 }
 LEGACY_PROJECT_PARAMS = {'occupation_refs', 'organization_ref', 'place', 'pride', 'difficulty',
-                         'record', 'ai', 'links'}
+                         'record', 'ai', 'links', 'languages'}
 
 
 def err(msg):
@@ -204,22 +203,34 @@ def check_links(path, field, value):
 
 
 def check_details(path, field, value):
-    """[[params.details]]: the only public project facts. Each entry is field = value."""
+    """[[params.details]]: the only public project facts.
+
+    Each entry needs field and value; optional `key = "languages"` marks the row
+    that is also shown in the projects list (field is just its display label).
+    """
     if not isinstance(value, list):
         err(f"{path}: {field} must be a list of [[{field}]] tables")
         return
+    keys = []
     for i, item in enumerate(value):
         where = f"{field}[{i}]"
         if not isinstance(item, dict):
             err(f"{path}: {where} must be a table with 'field' and 'value'")
             continue
-        for key in set(item) - {'field', 'value'}:
-            err(f"{path}: {where} has unknown key {key!r}; only 'field' and 'value' are allowed")
+        for key in set(item) - {'field', 'value', 'key'}:
+            err(f"{path}: {where} has unknown key {key!r}; only 'field', 'value' and 'key' are allowed")
         for key in ('field', 'value'):
             if key not in item:
                 err(f"{path}: {where} needs '{key}'")
             else:
                 localized(path, f"{where}.{key}", item[key], check_text)
+        if 'key' in item:
+            if item['key'] != 'languages':
+                err(f"{path}: {where}.key must be \"languages\", got {item['key']!r}")
+            else:
+                keys.append(where)
+    if len(keys) > 1:
+        err(f"{path}: more than one {field} entry has key = \"languages\": {', '.join(keys)}")
 
 
 def ordered(path, data, first, last):

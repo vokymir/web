@@ -11,6 +11,7 @@ apps = ["azimuth"]
 
 [[params.details]]
 field = "languages"
+key = "languages"
 value = "odin, wasm"
 [[params.details]]
 field = "clanker usage"

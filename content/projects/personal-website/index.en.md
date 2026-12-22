@@ -10,6 +10,7 @@ kind = "free timer"
 
 [[params.details]]
 field = "languages"
+key = "languages"
 value = "hugo, html, css, js, toml, python"
 [[params.details]]
 field = "source"

@@ -11,6 +11,7 @@ apps = ["azimuth"]
 
 [[params.details]]
 field = "jazyky"
+key = "languages"
 value = "odin, wasm"
 [[params.details]]
 field = "plechová hlava"

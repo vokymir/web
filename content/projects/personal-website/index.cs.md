@@ -10,6 +10,7 @@ kind = "volnočas"
 
 [[params.details]]
 field = "Jazyky"
+key = "languages"
 value = "hugo, html, css, js, toml, python"
 [[params.details]]
 field = "Zdroj"

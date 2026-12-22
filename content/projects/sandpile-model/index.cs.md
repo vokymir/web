@@ -10,6 +10,7 @@ kind = "matematika/programování"
 
 [[params.details]]
 field = "jazyky"
+key = "languages"
 value = "c++ (, dear imgui)"
 [[params.details]]
 field = "použití ai"
