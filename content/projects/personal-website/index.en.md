@@ -16,6 +16,6 @@ field = "source"
 value = "[github.com/jakubvokoun/personal_website](https://github.com/jakubvokoun/personal_website)"
 +++
 
-A great deal about this is written in the [CS](/cs/projects/osobni-web) version.
+A great deal about this is written in the [CS](/cs/projekty/osobni-web) version.
 
 This is just a _lazy entry_ :D .

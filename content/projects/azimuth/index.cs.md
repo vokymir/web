@@ -27,7 +27,7 @@ abychom si zjednodušili práci na
 
 Časem jsem k pythonu přidal flask a hostoval zdarma na pythonanywhere. To mě
 přestalo bavit, když jsem (kvůli free verzi) se musel každý měsíc přihlásit. No
-a tak když mě napadlo udělat si [webík](/cs/projects/osobni-web/), přepsal jsem
+a tak když mě napadlo udělat si [webík](/cs/projekty/osobni-web/), přepsal jsem
 apku do odina s wasm a hostuju jí tady. Algoritmy jsem psal sám, ale s integrací
 do wasm (v odinovi jsem psal wasm poprvé) jsem si nechal poradit od plechové 
 hlavy (jo a taky s github workflows, ty mě fakt neberou).

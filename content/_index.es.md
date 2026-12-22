@@ -16,7 +16,7 @@ label = "casa"
 page = "/blog"
 label = "blog"
 [[params.nav.items]]
-page = "/proyectos"
+page = "/projects"
 label = "proyectos"
 [[params.nav.items]]
 page = "/encontrar"

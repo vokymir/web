@@ -106,6 +106,16 @@ start_date = 2024-06-03
 +++
 Tělo
 ''')
+        write(tmp / 'content/projects/solo/index.es.md', '''+++
+title = "Solo proyecto"
+date = 2026-12-20
+slug = "solo-proyecto"
+summary = "Solo en español"
+[params]
+start_date = 2026-12-20
++++
+Hola.
+''')
         write(tmp / 'content/blog/solo/index.es.md', '''+++
 title = "Solo español"
 date = 2026-12-21
@@ -116,6 +126,8 @@ Hola.
 ''')
         write(tmp / 'content/blog/hello-world/index.en.md',
               '+++\ndate = 2026-01-02\n[params]\ntitle = { en = "Hello", cs = "Ahoj", es = "Hola" }\n+++\nBody\n')
+        write(tmp / 'content/projects/_index.cs.md',
+              '+++\ntitle = "projekty"\nslug = "projekty"\n+++\n')
 
         cfg = tmp / 'hugo.toml'
         cfg_text = cfg.read_text(encoding='utf-8')
@@ -131,16 +143,25 @@ Hola.
         check('site builds with tables in front matter and hugo.toml', code == 0, out[-400:])
         if code == 0:
             en = page(tmp, 'en/projects/azimuth')
-            cs = page(tmp, 'cs/projects/azimut')
+            cs = page(tmp, 'cs/projekty/azimut')
             check('table value in current language (en)', '<span class="pill">game</span>' in en)
             check('table value in current language (cs), extra "es" key ignored',
                   '<span class="pill">hoho</span>' in cs)
-            check('list element may be a table', 'značkování' in page(tmp, 'cs/projects'))
+            check('list element may be a table', 'značkování' in page(tmp, 'cs/projekty'))
+            check('localized section slug applies to descendants and nav/translations',
+                  'href="/cs/projekty/"' in cs
+                  and 'hreflang="en" href="https://jakubvokoun.eu/en/projects/azimuth/"' in cs
+                  and 'hreflang="cs" href="https://jakubvokoun.eu/cs/projekty/azimut/"' in cs)
             check('details render their own language tables', 'Czech value' in cs and 'English value' not in cs)
-            fb = page(tmp, 'cs/projects/fallback-cs')
+            fb = page(tmp, 'cs/projekty/fallback-cs')
             check('missing language falls back and is marked', 'class="l10n-fallback"' in fb
                   and 'data-l10n-source="projects/fallback/index.cs.md"' in fb and 'data-l10n-key="kind"' in fb,
                   re.findall(r'data-l10n-source="[^"]*"[^>]*', fb)[:5])
+            en_list, cs_list = page(tmp, 'en/projects'), page(tmp, 'cs/projekty')
+            check('cross-language listing uses localized permalinks',
+                  'Solo proyecto' in en_list and 'Solo proyecto' in cs_list
+                  and 'href="/es/proyectos/solo-proyecto/"' in en_list
+                  and 'href="/es/proyectos/solo-proyecto/"' in cs_list)
             en_blog, cs_blog = page(tmp, 'en/blog'), page(tmp, 'cs/blog')
             check('a page in another language appears with fallback marking',
                   'Solo español' in en_blog and 'l10n-fallback' in en_blog
