@@ -21,7 +21,9 @@
 
 {{- /* candidates: dicts of raw, src, other (comes from a page/site of another language) */ -}}
 {{- $cands := slice -}}
-{{- if .page -}}
+{{- if isset . "value" -}}
+  {{- $cands = $cands | append (dict "raw" .value "src" $source "other" false) -}}
+{{- else if .page -}}
   {{- $p := .page -}}
   {{- $source = $p.Path -}}
   {{- with $p.File -}}{{- $source = .Path -}}{{- end -}}

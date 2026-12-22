@@ -76,7 +76,7 @@ def main():
             check('missing language falls back and is marked', 'class="l10n-fallback"' in az
                   and 'data-l10n-source="projects/azimuth/index.' in az and 'data-l10n-key="kind"' in az,
                   re.findall(r'data-l10n-source="[^"]*"[^>]*', az)[:5])
-            check('list element may be a table', 'značkování' in page(tmp, 'cs/projects/osobni-web'))
+            check('list element may be a table', 'značkování' in page(tmp, 'cs/projects'))
             check('title as [params] table (en)', '<h1>Hello</h1>' in page(tmp, 'en/blog/hello-world'))
             check("a page's own front matter wins over a table in the other file",
                   '<h1>Ahoj, světe</h1>' in page(tmp, 'cs/blog/ahoj-svete'))

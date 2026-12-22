@@ -8,11 +8,19 @@ start_date = 2024-06-03
 kind = "hra"
 languages = ["odin", "wasm"]
 apps = ["azimuth"]
-ai = "assisted"
 
-[[params.links]]
-name = "Zdrojový kód"
-url = "https://github.com/vokymir/azimuth/"
+[[params.details]]
+field = "Jazyky"
+value = "Odin, WebAssembly"
+[[params.details]]
+field = "Použití AI"
+value = "S pomocí AI"
+[[params.details]]
+field = "Aplikace"
+value = "azimuth"
+[[params.details]]
+field = "Zdroj"
+value = "[github.com/vokymir/azimuth](https://github.com/vokymir/azimuth/)"
 +++
 
 Jednoduchá aplikace na tvoření azimutové hry (napsaná v Odinu). Pravidla hry

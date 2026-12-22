@@ -43,13 +43,12 @@ PROJECT_SCHEMA = {
     'kind': (lambda p, f, v: None if isinstance(v, str) and v.strip()
              else err(f"{p}: {f} must be a non-empty string"), False),
     'languages': (lambda p, f, v: check_str_list(p, f, v), False),
-    'ai': (lambda p, f, v: None if v in ('none', 'assisted', 'heavy')
-           else err(f"{p}: {f} must be one of ['none', 'assisted', 'heavy']"), False),
     'color': (lambda p, f, v: check_color(p, f, v), False),
     'apps': (lambda p, f, v: check_slug_list(p, f, v), False),
-    'links': (lambda p, f, v: check_links(p, f, v), False),
+    'details': (lambda p, f, v: check_details(p, f, v), False),
 }
-LEGACY_PROJECT_PARAMS = {'occupation_refs', 'organization_ref', 'place', 'pride', 'difficulty', 'record'}
+LEGACY_PROJECT_PARAMS = {'occupation_refs', 'organization_ref', 'place', 'pride', 'difficulty',
+                         'record', 'ai', 'links'}
 
 
 def err(msg):
@@ -202,6 +201,25 @@ def check_links(path, field, value):
             localized(path, f"{field}[{i}].url", link['url'], check_http)
         if 'page' in link and not (isinstance(link['page'], str) and link['page'].startswith('/')):
             err(f"{path}: {field}[{i}].page must start with '/'")
+
+
+def check_details(path, field, value):
+    """[[params.details]]: the only public project facts. Each entry is field = value."""
+    if not isinstance(value, list):
+        err(f"{path}: {field} must be a list of [[{field}]] tables")
+        return
+    for i, item in enumerate(value):
+        where = f"{field}[{i}]"
+        if not isinstance(item, dict):
+            err(f"{path}: {where} must be a table with 'field' and 'value'")
+            continue
+        for key in set(item) - {'field', 'value'}:
+            err(f"{path}: {where} has unknown key {key!r}; only 'field' and 'value' are allowed")
+        for key in ('field', 'value'):
+            if key not in item:
+                err(f"{path}: {where} needs '{key}'")
+            else:
+                localized(path, f"{where}.{key}", item[key], check_text)
 
 
 def ordered(path, data, first, last):

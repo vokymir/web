@@ -10,9 +10,14 @@ start_date = {{ dateFormat "2006-01-02" .Date }}
 kind = ""
 languages = []
 # color = "#526b8a"
-# ai = "none"             # none | assisted | heavy
 # apps = ["app-slug"]     # must exist under wasm/
-# [[params.links]]
-# name = "Source code"
-# url = "https://..."
+
+# Only these entries appear in "Project details". Any field/value pair is fine;
+# leave an entry out and no row is shown. Markdown works in value.
+# [[params.details]]
+# field = "Languages"
+# value = "HTML, CSS"
+# [[params.details]]
+# field = "Source"
+# value = "[GitHub](https://github.com/...)"
 +++

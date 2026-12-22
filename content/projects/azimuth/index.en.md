@@ -8,11 +8,19 @@ start_date = 2024-06-03
 kind = "game"
 languages = ["odin", "wasm"]
 apps = ["azimuth"]
-ai = "assisted"
 
-[[params.links]]
-name = "Source code"
-url = "https://github.com/vokymir/azimuth/"
+[[params.details]]
+field = "Languages"
+value = "Odin, WebAssembly"
+[[params.details]]
+field = "AI usage"
+value = "AI assisted"
+[[params.details]]
+field = "App"
+value = "azimuth"
+[[params.details]]
+field = "Source"
+value = "[github.com/vokymir/azimuth](https://github.com/vokymir/azimuth/)"
 +++
 
 Simple odin-wasm app for creating a scout azimuth game (described in the app,

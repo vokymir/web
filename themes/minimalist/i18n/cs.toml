@@ -20,15 +20,6 @@ other = "Stránka nenalezena"
 other = "Požadovaná stránka neexistuje."
 [go_home]
 other = "Přejít na úvodní stránku"
-[none]
-other = "žádné"
-
-[ai_none]
-other = "Bez AI"
-[ai_assisted]
-other = "S pomocí AI"
-[ai_heavy]
-other = "Hodně AI"
 
 [l10n_fallback]
 other = "Překlad není k dispozici; zobrazen anglický text."
@@ -39,13 +30,3 @@ other = "Údaje o projektu"
 other = "Pole"
 [value]
 other = "Hodnota"
-[field_languages]
-other = "Jazyky"
-[field_ai]
-other = "Použití AI"
-[field_apps]
-other = "Aplikace"
-[field_color]
-other = "Barva"
-[field_links]
-other = "Odkazy"

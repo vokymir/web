@@ -20,15 +20,6 @@ other = "Page not found"
 other = "The page you requested does not exist."
 [go_home]
 other = "Go to the home page"
-[none]
-other = "none"
-
-[ai_none]
-other = "No AI used"
-[ai_assisted]
-other = "AI assisted"
-[ai_heavy]
-other = "Heavy AI"
 
 [l10n_fallback]
 other = "No translation provided; showing the English text."
@@ -39,13 +30,3 @@ other = "Project details"
 other = "Field"
 [value]
 other = "Value"
-[field_languages]
-other = "Languages"
-[field_ai]
-other = "AI usage"
-[field_apps]
-other = "Apps"
-[field_color]
-other = "Color"
-[field_links]
-other = "Links"

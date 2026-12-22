@@ -1,7 +1,7 @@
 {{ define "main" }}
 {{- $profile := partial "home-param.html" "profile" -}}
 <article class="home">
-  <h1>{{ partial "site-title.html" . }}</h1>
+  <h1 class="home-logo"><img src="/logo.png" width="512" height="512" alt="{{ partial "site-title.html" . }}"></h1>
   <div class="profile">
     <div class="prose">
       {{ partial "l10n.html" (dict "page" . "key" "content" "block" true) }}
