@@ -15,10 +15,6 @@
         [markup.goldmark.extensions.passthrough.delimiters]
           block = [["\\[", "\\]"], ["$$", "$$"]]
           inline = [["\\(", "\\)"]]
-  [markup.highlight]
-    noClasses = false
-    codeFences = true
-    guessSyntax = false
 
 [outputs]
   home = ["HTML", "RSS"]
