@@ -44,3 +44,7 @@ enableGitInfo = true
   [[module.mounts]]
     source = "wasm"
     target = "static"
+
+# Inherit [markup] (Goldmark passthrough, highlight) from the theme.
+[markup]
+  _merge = 'deep'
