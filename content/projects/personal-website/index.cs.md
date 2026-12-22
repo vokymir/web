@@ -14,7 +14,7 @@ key = "languages"
 value = "hugo, html, css, js, toml, python"
 [[params.details]]
 field = "Zdroj"
-value = "[github.com/jakubvokoun/personal_website](https://github.com/jakubvokoun/personal_website)"
+value = "[github.com/vokymir/web](https://github.com/vokymir/web)"
 +++
 
 Už dlooouho jsem chtěl někam psát. Blogy, nebo prostě jen tak. No, ale ono to

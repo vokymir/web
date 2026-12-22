@@ -14,7 +14,7 @@ key = "languages"
 value = "hugo, html, css, js, toml, python"
 [[params.details]]
 field = "source"
-value = "[github.com/jakubvokoun/personal_website](https://github.com/jakubvokoun/personal_website)"
+value = "[github.com/vokymir/web](https://github.com/vokymir/web)"
 +++
 
 A great deal about this is written in the [CS](/cs/projekty/osobni-web) version.
