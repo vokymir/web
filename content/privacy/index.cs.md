@@ -1,5 +1,5 @@
 +++
-title = "Soukromí"
+title = "soukromí"
 slug = "soukromi"
 +++
 
