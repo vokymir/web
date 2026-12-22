@@ -1,22 +1,30 @@
 {{- /*
-  Regular pages of a section for the current language. A page that has no
-  translation is represented by its default-language page, so listings never
-  silently drop an entity. Local lists (build.list = "local") are included.
+  Regular pages of a section for the current language. A page that exists only
+  in another language is represented by that language's page, so listings never
+  silently drop content. The page's own language marks it as a fallback when
+  rendered. Local lists (build.list = "local") are included.
   Input: dict "section" "projects"
 */ -}}
 {{- $path := printf "/%s" .section -}}
 {{- $out := slice -}}
 {{- $seen := slice -}}
-{{- with site.GetPage $path -}}
-  {{- range .RegularPages -}}
-    {{- $out = $out | append . -}}
-    {{- $seen = $seen | append .Path -}}
-  {{- end -}}
-{{- end -}}
+{{- $sites := slice site -}}
 {{- if ne site.Language.Lang hugo.Sites.Default.Language.Lang -}}
-  {{- with hugo.Sites.Default.GetPage $path -}}
+  {{- $sites = $sites | append hugo.Sites.Default -}}
+{{- end -}}
+{{- range hugo.Sites -}}
+  {{- $s := . -}}
+  {{- $already := false -}}
+  {{- range $sites -}}{{- if eq .Language.Lang $s.Language.Lang -}}{{- $already = true -}}{{- end -}}{{- end -}}
+  {{- if not $already -}}{{- $sites = $sites | append $s -}}{{- end -}}
+{{- end -}}
+{{- range $sites -}}
+  {{- with .GetPage $path -}}
     {{- range .RegularPages -}}
-      {{- if not (in $seen .Path) -}}{{- $out = $out | append . -}}{{- end -}}
+      {{- if not (in $seen .Path) -}}
+        {{- $out = $out | append . -}}
+        {{- $seen = $seen | append .Path -}}
+      {{- end -}}
     {{- end -}}
   {{- end -}}
 {{- end -}}

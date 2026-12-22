@@ -22,7 +22,7 @@ other = "požadovaná stránka neexistuje"
 other = "přejít na úvodní stránku"
 
 [l10n_fallback]
-other = "překlad není k dispozici - zobrazen anglický text"
+other = "překlad není k dispozici - zobrazen cizí jazyk"
 
 [project_fields]
 other = "údaje o projektu"
