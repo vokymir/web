@@ -1,6 +1,6 @@
 +++
+title = "Prodlužky :)"
 +++
-# Prodlužky :)
 
 Používáš mojí prodlužku a chceš se revanšovat? Můžeš mi poslat pár korun :D
 anebo se podepsat do google dokumentu.
