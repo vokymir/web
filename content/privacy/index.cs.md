@@ -3,16 +3,19 @@ title = "Soukromí"
 slug = "soukromi"
 +++
 
-Tento web je statický.
+Tento web je statický, takže k vám se dostane už hotový, tak jak je - není třeba
+žádné php ni nic podobného.
 
 ## Analytika
 
-Tento web používá GoatCounter pro analytiku šetrnou k soukromí. Jde o jediný výslovně povolený požadavek na třetí stranu. GoatCounter je nastavený v režimu bez cookies; podrobnosti jsou v [dokumentaci GoatCounter](https://www.goatcounter.com/help/privacy).
+Používá se GoatCounter pro analytiku. GoatCounter je v režimu bez cookies; 
+podrobnosti jsou v [dokumentaci GoatCounter](https://www.goatcounter.com/help/privacy).
 
 ## Hosting
 
-Poskytovatel hostingu může v rámci běžného provozu uchovávat běžné serverové logy (například IP adresu a user agent).
+Poskytovatel hostingu může v rámci běžného provozu uchovávat běžné serverové
+logy (například IP adresu a user agent). S tím já moc nezmůžu.
 
 ## Cookies
 
-Tento web záměrně nenastavuje cookies.
+Tento web záměrně nepoužívá cookies.
