@@ -1,5 +1,5 @@
 +++
 title = "proyectos"
 slug = "proyectos"
-description = "algo tal vez interesante que he hecho"
+description = "mi interesantos? proyectos"
 +++
