@@ -1,4 +1,4 @@
 +++
-title = "Projects"
-description = "Selected projects."
+title = "projects"
+description = "some of my (interesting?) projects"
 +++
