@@ -25,7 +25,7 @@ other = "přejít na úvodní stránku"
 other = "překlad není k dispozici - zobrazen cizí jazyk"
 
 [project_fields]
-other = "údaje o projektu"
+other = "info o projektu"
 [field]
 other = "pole"
 [value]
