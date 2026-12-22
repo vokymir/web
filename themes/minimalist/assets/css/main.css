@@ -129,13 +129,13 @@ summary:focus-visible,
 
 .main-nav ul,
 .lang-switch ul,
-.inline-list,
-.main-nav ul,
-.lang-switch ul,
 .inline-list {
   display: flex;
   flex-wrap: wrap;
   gap: 0.35rem 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
 .main-nav a[aria-current="page"] {
