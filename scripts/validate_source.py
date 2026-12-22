@@ -342,17 +342,19 @@ def check_front_matter():
                 err(f"{label}: Hugo discards a table in top-level {key!r}. "
                     f"Put it under [params] ({key} = {{ en = \"...\", cs = \"...\" }})")
         check_tables_everywhere(label, data)
-        required = md.name.endswith(f'.{DEFAULT}.md')
+        is_default = md.name.endswith(f'.{DEFAULT}.md')
         if md.parent.parent == ROOT / 'content' / 'projects':
+            has_default = any(md.parent.glob(f'index.{DEFAULT}.md'))
+            required = is_default or not has_default
             check_project(md, data, required)
         if md.parent == ROOT / 'content' and md.name.startswith('_index.'):
-            check_home(md, data, required)
+            check_home(md, data, is_default)
 
     projects = ROOT / 'content' / 'projects'
     if projects.exists():
         for child in sorted(p for p in projects.iterdir() if p.is_dir()):
-            if not (child / f'index.{DEFAULT}.md').exists():
-                err(f"{rel(child)}: missing index.{DEFAULT}.md")
+            if not any(child.glob('index.*.md')):
+                err(f"{rel(child)}: missing an index.<lang>.md page")
 
 
 def check_lock(path, data):

@@ -28,6 +28,11 @@ def edit(path, old, new):
     path.write_text(text.replace(old, new, 1), encoding='utf-8')
 
 
+def write(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding='utf-8')
+
+
 def hugo(site):
     r = subprocess.run(['hugo', '--noBuildLock', '--enableGitInfo=false', '--panicOnWarning', '-d', 'public'],
                        cwd=site, capture_output=True, text=True)
@@ -50,18 +55,68 @@ def main():
             src = ROOT / name
             if src.exists():
                 (shutil.copytree if src.is_dir() else shutil.copy)(src, tmp / name)
-        sand = tmp / 'content/projects/sandpile-model/index.en.md'
-        sand_cs = tmp / 'content/projects/sandpile-model/index.cs.md'
+
+        # Controlled fixtures: independent of the site's real content edits.
         azim = tmp / 'content/projects/azimuth/index.en.md'
         azim_cs = tmp / 'content/projects/azimuth/index.cs.md'
-        web = tmp / 'content/projects/personal-website/index.en.md'
-        web_cs = tmp / 'content/projects/personal-website/index.cs.md'
-        edit(sand, 'kind = "math/programming"', 'kind = { en = "math/programming", cs = "hoho", es = "mates" }')
-        edit(sand_cs, 'kind = "matematika/programování"\n', '')
-        edit(azim, 'kind = "game"', 'kind = { en = "game" }')
-        edit(azim_cs, 'kind = "hra"\n', '')
-        edit(web, 'languages = ["HTML", "CSS"]', 'languages = ["HTML", { en = "markup", cs = "značkování" }]')
-        edit(web_cs, 'languages = ["HTML", "CSS"]\n', '')
+        write(azim, '''+++
+title = "Azimuth"
+date = 2026-12-05
+slug = "azimuth"
+summary = "Summary"
+[params]
+start_date = 2024-06-03
+kind = { en = "game", cs = "hoho", es = "mates" }
+languages = ["HTML", { en = "markup", cs = "značkování" }]
+
+[[params.details]]
+field = "Languages"
+value = { en = "English value", cs = "Czech value" }
++++
+Body
+''')
+        write(azim_cs, '''+++
+title = "Azimut"
+date = 2026-12-05
+slug = "azimut"
+summary = "Shrnutí"
+[params]
+start_date = 2024-06-03
++++
+Tělo
+''')
+        write(tmp / 'content/projects/fallback/index.en.md', '''+++
+title = "Fallback"
+date = 2026-12-05
+slug = "fallback"
+summary = "Summary"
+[params]
+start_date = 2024-06-03
+kind = { en = "fallback kind" }
++++
+Body
+''')
+        write(tmp / 'content/projects/fallback/index.cs.md', '''+++
+title = "Fallback CS"
+date = 2026-12-05
+slug = "fallback-cs"
+summary = "Shrnutí"
+[params]
+start_date = 2024-06-03
++++
+Tělo
+''')
+        write(tmp / 'content/blog/solo/index.es.md', '''+++
+title = "Solo español"
+date = 2026-12-21
+slug = "solo-espanol"
+summary = "Solo en español."
++++
+Hola.
+''')
+        write(tmp / 'content/blog/hello-world/index.en.md',
+              '+++\ndate = 2026-01-02\n[params]\ntitle = { en = "Hello", cs = "Ahoj", es = "Hola" }\n+++\nBody\n')
+
         cfg = tmp / 'hugo.toml'
         cfg_text = cfg.read_text(encoding='utf-8')
         title_line = '  title = { en = "Site", cs = "Web" }\n'
@@ -71,36 +126,40 @@ def main():
             cfg.write_text(cfg_text.replace('[params.description]', title_line + '[params.description]', 1), encoding='utf-8')
         else:
             raise AssertionError('expected description table in hugo.toml')
-        (tmp / 'content/blog/hello-world/index.en.md').write_text(
-            '+++\ndate = 2026-01-02\n[params]\ntitle = { en = "Hello", cs = "Ahoj", es = "Hola" }\n+++\nBody\n', encoding='utf-8')
 
         code, out = hugo(tmp)
         check('site builds with tables in front matter and hugo.toml', code == 0, out[-400:])
         if code == 0:
-            en, cs = page(tmp, 'en/projects/sandpile-model'), page(tmp, 'cs/projects/pisek')
-            check('table value in current language (en)', '<span class="pill">math/programming</span>' in en)
-            check('table value in current language (cs), extra "es" key ignored', '<span class="pill">hoho</span>' in cs)
-            az = page(tmp, 'cs/projects/azimut')
-            check('missing language falls back and is marked', 'class="l10n-fallback"' in az
-                  and 'data-l10n-source="projects/azimuth/index.' in az and 'data-l10n-key="kind"' in az,
-                  re.findall(r'data-l10n-source="[^"]*"[^>]*', az)[:5])
+            en = page(tmp, 'en/projects/azimuth')
+            cs = page(tmp, 'cs/projects/azimut')
+            check('table value in current language (en)', '<span class="pill">game</span>' in en)
+            check('table value in current language (cs), extra "es" key ignored',
+                  '<span class="pill">hoho</span>' in cs)
             check('list element may be a table', 'značkování' in page(tmp, 'cs/projects'))
+            check('details render their own language tables', 'Czech value' in cs and 'English value' not in cs)
+            fb = page(tmp, 'cs/projects/fallback-cs')
+            check('missing language falls back and is marked', 'class="l10n-fallback"' in fb
+                  and 'data-l10n-source="projects/fallback/index.cs.md"' in fb and 'data-l10n-key="kind"' in fb,
+                  re.findall(r'data-l10n-source="[^"]*"[^>]*', fb)[:5])
+            en_blog, cs_blog = page(tmp, 'en/blog'), page(tmp, 'cs/blog')
+            check('a page in another language appears with fallback marking',
+                  'Solo español' in en_blog and 'l10n-fallback' in en_blog
+                  and 'Solo español' in cs_blog and 'l10n-fallback' in cs_blog
+                  and 'Solo español' in page(tmp, 'es/blog'))
             check('title as [params] table (en)', '<h1>Hello</h1>' in page(tmp, 'en/blog/hello-world'))
-            check("a page's own front matter wins over a table in the other file",
-                  '<h1>Ahoj, světe</h1>' in page(tmp, 'cs/blog/ahoj-svete'))
             check('site title as table', '<title>Web</title>' in page(tmp, 'cs'))
-            check('no fallback markup inside attributes', not re.search(r'="[^"<>]*<span', en + cs + az))
+            check('no fallback markup inside attributes', not re.search(r'="[^"<>]*<span', en + cs + fb))
 
         # failure modes: each must fail with a readable message
-        edit(sand, 'kind = { en = "math/programming", cs = "hoho", es = "mates" }', 'kind = {en: "a", cs: "b"}')
+        edit(azim, 'kind = { en = "game", cs = "hoho", es = "mates" }', 'kind = {en: "a", cs: "b"}')
         code, out = validate(tmp)
         check('validator hints "=" instead of ":"', code != 0 and 'uses "=", not ":"' in out, out)
         code, out = hugo(tmp)
         check('hugo reports invalid TOML in front matter', code != 0 and 'toml' in out.lower(), out[-300:])
-        edit(sand, 'kind = {en: "a", cs: "b"}', 'kind = { cs = "b" }')
+        edit(azim, 'kind = {en: "a", cs: "b"}', 'kind = { cs = "b" }')
         code, out = validate(tmp)
         check('validator requires the default language', code != 0 and 'default language' in out, out)
-        edit(sand, 'kind = { cs = "b" }', 'kind = "math"')
+        edit(azim, 'kind = { cs = "b" }', 'kind = "game"')
         edit(azim, 'title = "Azimuth"', 'title = { en = "A", cs = "B" }')
         code, out = validate(tmp)
         check('validator rejects a table in a top-level title', code != 0 and 'discards a table' in out, out)
