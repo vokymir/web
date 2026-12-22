@@ -1,7 +1,19 @@
 {{- /* RSS feed. Titles and summaries go through the l10n resolver, so they work when they are language tables. */ -}}
 {{- $site := partial "site-title.html" . -}}
 {{- $title := (partial "l10n/resolve.html" (dict "page" . "key" "title")).value -}}
-{{- $pages := cond (or .IsHome .IsSection) .RegularPages .Pages -}}
+{{- $pages := slice -}}
+{{- if .IsHome -}}
+  {{- range site.Params.latestSections -}}
+    {{- range partial "l10n/pages.html" (dict "section" .) -}}
+      {{- if not .Draft -}}{{- $pages = $pages | append . -}}{{- end -}}
+    {{- end -}}
+  {{- end -}}
+  {{- $pages = sort $pages "Date" "desc" -}}
+{{- else if .IsSection -}}
+  {{- $pages = .RegularPages -}}
+{{- else -}}
+  {{- $pages = .Pages -}}
+{{- end -}}
 {{- $limit := site.Config.Services.RSS.Limit -}}
 {{- if ge $limit 1 -}}{{- $pages = $pages | first $limit -}}{{- end -}}
 {{- printf "<?xml version=\"1.0\" encoding=\"utf-8\" standalone=\"yes\"?>" | safeHTML }}
