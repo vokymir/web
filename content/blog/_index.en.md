@@ -1,4 +1,4 @@
 +++
-title = "Blog"
-description = "Posts and notes."
+title = "blog"
+description = "posts and notes"
 +++

@@ -1,4 +1,4 @@
 +++
-title = "Blog"
-description = "Příspěvky a poznámky."
+title = "blog"
+description = "příspěvky a cokoliv"
 +++
