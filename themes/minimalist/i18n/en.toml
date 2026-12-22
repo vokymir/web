@@ -1,32 +1,32 @@
 [skip_to_content]
-other = "Skip to content"
+other = "skip to content"
 [language_switch]
-other = "Language"
+other = "language"
 [latest]
-other = "Latest"
+other = "latest"
 [no_results]
-other = "No matching items."
+other = "no matching items"
 [ongoing]
 other = "ongoing"
 [open_fullscreen]
-other = "Open full-screen app"
+other = "open full-screen app"
 [search_placeholder]
-other = "Search the site..."
+other = "search the site..."
 [search_requires_js]
-other = "Search requires JavaScript."
+other = "search requires javascript"
 [page_not_found]
-other = "Page not found"
+other = "page not found"
 [page_not_found_text]
-other = "The page you requested does not exist."
+other = "the page you requested does not exist"
 [go_home]
-other = "Go to the home page"
+other = "go to the home page"
 
 [l10n_fallback]
-other = "No translation provided; showing the English text."
+other = "no translation provided - showing not english text"
 
 [project_fields]
-other = "Project details"
+other = "project details"
 [field]
-other = "Field"
+other = "field"
 [value]
-other = "Value"
+other = "value"

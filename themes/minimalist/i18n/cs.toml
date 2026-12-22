@@ -1,32 +1,32 @@
 [skip_to_content]
-other = "Přeskočit na obsah"
+other = "přeskočit na obsah"
 [language_switch]
-other = "Jazyk"
+other = "jazyk"
 [latest]
-other = "Nejnovější"
+other = "nejnovější"
 [no_results]
-other = "Žádné odpovídající položky."
+other = "žádné odpovídající položky"
 [ongoing]
 other = "probíhá"
 [open_fullscreen]
-other = "Otevřít aplikaci na celou obrazovku"
+other = "otevřít aplikaci na celou obrazovku"
 [search_placeholder]
-other = "Hledat na webu..."
+other = "hledat na webu..."
 [search_requires_js]
-other = "Hledání vyžaduje JavaScript."
+other = "hledání vyžaduje javascript"
 [page_not_found]
-other = "Stránka nenalezena"
+other = "stránka nenalezena"
 [page_not_found_text]
-other = "Požadovaná stránka neexistuje."
+other = "požadovaná stránka neexistuje"
 [go_home]
-other = "Přejít na úvodní stránku"
+other = "přejít na úvodní stránku"
 
 [l10n_fallback]
-other = "Překlad není k dispozici; zobrazen anglický text."
+other = "překlad není k dispozici - zobrazen anglický text"
 
 [project_fields]
-other = "Údaje o projektu"
+other = "údaje o projektu"
 [field]
-other = "Pole"
+other = "pole"
 [value]
-other = "Hodnota"
+other = "hodnota"
