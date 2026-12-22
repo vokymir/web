@@ -1,25 +1,22 @@
 +++
-title = "Azimuth"
+title = "azimuth"
 date = 2026-12-05
 slug = "azimuth"
-summary = "Simple app for creating scout game."
+summary = "simple app for creating out-door scout game"
 [params]
 start_date = 2024-06-03
-kind = "game"
-languages = ["odin", "wasm"]
+end_date = 2026-12-05
+kind = "game maker"
 apps = ["azimuth"]
 
 [[params.details]]
-field = "Languages"
-value = "Odin, WebAssembly"
+field = "languages"
+value = "odin, wasm"
 [[params.details]]
-field = "AI usage"
-value = "AI assisted"
+field = "clanker usage"
+value = "helped w/ wasm"
 [[params.details]]
-field = "App"
-value = "azimuth"
-[[params.details]]
-field = "Source"
+field = "source"
 value = "[github.com/vokymir/azimuth](https://github.com/vokymir/azimuth/)"
 +++
 
@@ -30,5 +27,5 @@ and used on a boys expedition ([Royal Rangers](https://prestice.royalrangers.cz)
 After expedition I hosted it on pythonanywhere and it sometimes gets used.
 However, I incrementaly grew too upset with their free plan (requires me to
 login every month) & moved to my new fav lang and hosted on my new [personal
-web](/projects/personal-website/). The part with wasm & github workflows was
+web](/en/projects/personal-website/). The part with wasm & github workflows was
 assisted by some LLM.

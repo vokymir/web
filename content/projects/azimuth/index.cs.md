@@ -1,25 +1,22 @@
 +++
-title = "Azimut"
+title = "azimut"
 date = 2026-12-05
 slug = "azimut"
-summary = "Jednoduchý tvořič azimutové hry."
+summary = "jednoduchý tvořič out-door azimutové hry"
 [params]
 start_date = 2024-06-03
-kind = "hra"
-languages = ["odin", "wasm"]
+end_date = 2026-12-05
+kind = "příprava hry"
 apps = ["azimuth"]
 
 [[params.details]]
-field = "Jazyky"
-value = "Odin, WebAssembly"
+field = "jazyky"
+value = "odin, wasm"
 [[params.details]]
-field = "Použití AI"
-value = "S pomocí AI"
+field = "plechová hlava"
+value = "pomohla s wasm"
 [[params.details]]
-field = "Aplikace"
-value = "azimuth"
-[[params.details]]
-field = "Zdroj"
+field = "zdroj"
 value = "[github.com/vokymir/azimuth](https://github.com/vokymir/azimuth/)"
 +++
 
@@ -32,5 +29,5 @@ abychom si zjednodušili práci na
 přestalo bavit, když jsem (kvůli free verzi) se musel každý měsíc přihlásit. No
 a tak když mě napadlo udělat si [webík](/cs/projects/osobni-web/), přepsal jsem
 apku do odina s wasm a hostuju jí tady. Algoritmy jsem psal sám, ale s integrací
-do wasm (v odinovi jsem psal poprvé) jsem si nechal poradit od plechové hlavy
-(jo a taky s github workflows, ty mě fakt neberou).
+do wasm (v odinovi jsem psal wasm poprvé) jsem si nechal poradit od plechové 
+hlavy (jo a taky s github workflows, ty mě fakt neberou).
