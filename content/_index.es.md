@@ -19,11 +19,11 @@ label = "blog"
 page = "/projects"
 label = "proyectos"
 [[params.nav.items]]
-page = "/encontrar"
+page = "/search"
 label = "encontrar"
 
 [[params.footer.links]]
-page = "/privacidad"
+page = "/privacy"
 label = "privacidad"
 [[params.footer.links]]
 rss = true
