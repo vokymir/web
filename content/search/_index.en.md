@@ -1,5 +1,5 @@
 +++
-title = "Search"
-description = "Search this website."
+title = "search"
+description = "search this website"
 outputs = ["HTML"]
 +++

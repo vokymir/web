@@ -1,5 +1,5 @@
 +++
-title = "Hledání"
-description = "Prohledat tento web."
+title = "hledat"
+description = "prohledat tento web"
 outputs = ["HTML"]
 +++
