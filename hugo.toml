@@ -1,5 +1,5 @@
 baseURL = 'https://jakubvokoun.eu/'
-title = 'Jakub Vokoun'
+title = 'jakub VOKOUN'
 theme = 'minimalist'
 defaultContentLanguage = 'en'
 defaultContentLanguageInSubdir = true
@@ -11,23 +11,29 @@ enableGitInfo = true
 # language is required; languages the site does not use yet are ignored.
 [params]
   goatcounter = "https://jakubvokoun.goatcounter.com/count"
-  description = { en = "Jakub Vokoun (a person)", cs = "Jakub Vokoun (člověk)" }
 
-  [params.author]
-    email = { en = "me@jakubvokoun.eu", cs = "ja@jakubvokoun.eu" }
+  [params.description]
+    en = "Jakub Vokoun (a person)"
+    cs = "Jakub Vokoun (člověk)"
+    es = "Jakub Vokoun (hombre)"
+
+  [params.author.email]
+    en = "i@jakubvokoun.eu"
+    cs = "ja@jakubvokoun.eu"
+    es = "yo@jakubvokoun.eu"
 
 [languages]
   [languages.en]
-    label = "English"
+    label = "english"
     weight = 1
 
   [languages.cs]
-    label = "Čeština"
+    label = "čeština"
     weight = 2
 
   [languages.es]
-    label = "Espaňol"
-    weight = 2
+    label = "espaňol"
+    weight = 3
 
 [taxonomies]
 

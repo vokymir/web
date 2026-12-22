@@ -62,7 +62,15 @@ def main():
         edit(azim_cs, 'kind = "hra"\n', '')
         edit(web, 'languages = ["HTML", "CSS"]', 'languages = ["HTML", { en = "markup", cs = "značkování" }]')
         edit(web_cs, 'languages = ["HTML", "CSS"]\n', '')
-        edit(tmp / 'hugo.toml', '  description = {', '  title = { en = "Site", cs = "Web" }\n  description = {')
+        cfg = tmp / 'hugo.toml'
+        cfg_text = cfg.read_text(encoding='utf-8')
+        title_line = '  title = { en = "Site", cs = "Web" }\n'
+        if '  description = {' in cfg_text:
+            cfg.write_text(cfg_text.replace('  description = {', title_line + '  description = {', 1), encoding='utf-8')
+        elif '[params.description]' in cfg_text:
+            cfg.write_text(cfg_text.replace('[params.description]', title_line + '[params.description]', 1), encoding='utf-8')
+        else:
+            raise AssertionError('expected description table in hugo.toml')
         (tmp / 'content/blog/hello-world/index.en.md').write_text(
             '+++\ndate = 2026-01-02\n[params]\ntitle = { en = "Hello", cs = "Ahoj", es = "Hola" }\n+++\nBody\n', encoding='utf-8')
 
