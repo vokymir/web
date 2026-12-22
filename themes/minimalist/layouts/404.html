@@ -1,7 +1,28 @@
 {{ define "main" }}
+<script>
+	(() => {
+		if (window.localized404) return; // prevents a reload loop
+
+		const langs = ['en', 'cs', 'es']; // list all your languages
+		const base = {{ "" | relURL }};   // "/" or "/web/"
+		const lang = location.pathname.slice(base.length).split('/')[0];
+
+		if (lang === 'en' || !langs.includes(lang)) return;
+
+		window.localized404 = true;
+		fetch(base + lang + '/404.html')
+		.then(r => r.text()) // a 404.html requested directly is a normal file
+		.then(html => {
+			document.open();
+			document.write(html);
+			document.close();
+		})
+	.catch(() => {}); // on failure, the English page stays
+})();
+</script>
 <section>
-  <h1>{{ i18n "page_not_found" }}</h1>
-  <p>{{ i18n "page_not_found_text" }}</p>
-  <p><a href="{{ site.Home.RelPermalink }}">{{ i18n "go_home" }}</a></p>
+	<h1>{{ i18n "page_not_found" }}</h1>
+	<p>{{ i18n "page_not_found_text" }}</p>
+	<p><a href="{{ site.Home.RelPermalink }}">{{ i18n "go_home" }}</a></p>
 </section>
 {{ end }}
