@@ -3,36 +3,39 @@
 
 [params.profile]
 [[params.profile.links]]
-name = "GitHub"
+name = "github"
 url = "https://github.com/vokymir"
 [[params.profile.links]]
-name = "Proc-odesel"
+name = "(no) socials"
 url = "https://vokymir.github.io/proc-odesel/"
 
 [[params.nav.items]]
 page = "/"
-label = "Home"
+label = "home"
 [[params.nav.items]]
 page = "/blog"
-label = "Blog"
+label = "blog"
 [[params.nav.items]]
 page = "/projects"
-label = "Projects"
+label = "projects"
 [[params.nav.items]]
 page = "/search"
-label = "Search"
+label = "search"
 
 [[params.footer.links]]
 page = "/privacy"
-label = "Privacy"
+label = "privacy"
 [[params.footer.links]]
 rss = true
-label = "RSS"
+label = "rss"
 
 [params.footer.note]
 url = "https://gohugo.io/"
-label = "Built with Hugo"
+label = "built with hugo"
 +++
 
-I am a student at FAS on UWB in Pilsen. One night I could't fall asleep so I
+I am a student @ FAS, UWB in Pilsen. One night I could't fall asleep so I
 purchased a domain. Just to try what happens.
+
+Nothing interesting yet. I am hopeful I will start blogging occasionally & I
+will also put up some projects I did.

@@ -3,36 +3,40 @@
 
 [params.profile]
 [[params.profile.links]]
-name = "GitHub"
+name = "github"
 url = "https://github.com/vokymir"
 [[params.profile.links]]
-name = "Proc-odesel"
+name = "sociální sítě?"
 url = "https://vokymir.github.io/proc-odesel/"
 
 [[params.nav.items]]
 page = "/"
-label = "Úvod"
+label = "úvod"
 [[params.nav.items]]
 page = "/blog"
-label = "Blog"
+label = "blog"
 [[params.nav.items]]
 page = "/projects"
-label = "Projekty"
+label = "projekty"
 [[params.nav.items]]
 page = "/search"
-label = "Hledání"
+label = "hledání"
 
 [[params.footer.links]]
 page = "/privacy"
-label = "Soukromí"
+label = "soukromí"
 [[params.footer.links]]
 rss = true
-label = "RSS"
+label = "rss"
 
 [params.footer.note]
 url = "https://gohugo.io/"
-label = "Vytvořeno pomocí Hugo"
+label = "pomohl vyrobit hugo"
 +++
 
 Jsem student FAV na ZČU v Plzni. Jeden večer jsem nemohl usnout, tak jsem si
 koupil doménu abych vyzkoušel, co se stane.
+
+Zatím nic moc, akorát se můžu vytahovat. Tak jsem si řekl, že si splním svůj sen
+a začnu psát blog. Přidal jsem taky pár projektů co jsem udělal a které mi z
+nějakého důvodu přišly cool.
