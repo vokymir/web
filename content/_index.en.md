@@ -3,6 +3,9 @@
 
 [params.profile]
 [[params.profile.links]]
+name = "uni"
+url = "https://home.zcu.cz/~javok"
+[[params.profile.links]]
 name = "github"
 url = "https://github.com/vokymir"
 [[params.profile.links]]
